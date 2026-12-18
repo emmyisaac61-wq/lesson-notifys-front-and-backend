@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lesson Notify — Security</title>
+<style>
+:root{--bg:#020617;--panel:rgba(8,15,30,.82);--text:#f8fafc;--muted:#94a3b8;--dim:#64748b;--line:rgba(148,163,184,.14);--blue:#38bdf8;--violet:#8b5cf6;--green:#34d399;--amber:#fbbf24;--red:#f87171;--shadow:0 24px 80px rgba(0,0,0,.35);--side-w:76px;--side-open:272px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 78% 5%,rgba(56,189,248,.12),transparent 30%),radial-gradient(circle at 20% 85%,rgba(139,92,246,.12),transparent 30%),var(--bg);color:var(--text);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 92%)}
+a{text-decoration:none;color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Sidebar: identical to settings.html */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side-w);z-index:10;display:flex;flex-direction:column;overflow:hidden;background:rgba(2,6,23,.92);backdrop-filter:blur(24px);border-right:1px solid var(--line);transition:width .24s cubic-bezier(.4,0,.2,1),box-shadow .24s ease}
+.side:hover,.side:focus-within{width:var(--side-open);box-shadow:24px 0 60px rgba(0,0,0,.45)}
+.side:after{content:"";position:absolute;top:0;right:-1px;bottom:0;width:1px;background:linear-gradient(to bottom,rgba(56,189,248,.5),rgba(139,92,246,.25) 35%,transparent 70%);pointer-events:none}
+.brand{display:flex;align-items:center;padding:22px 24px 0;margin-bottom:18px;white-space:nowrap;flex-shrink:0}
+.brand-mark{width:28px;height:28px;min-width:28px;margin-right:18px;color:#10b981}.brand-text{font-size:18px;font-weight:900}.brand-text i{font-style:normal;color:#10b981}
+.brand-text,.nav-label,.lbl{opacity:0;transition:opacity .16s ease}
+.side:hover .brand-text,.side:hover .nav-label,.side:hover .lbl,.side:focus-within .brand-text,.side:focus-within .nav-label,.side:focus-within .lbl{opacity:1;transition:opacity .2s ease .08s}
+.nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 12px 12px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav-group{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.nav-group:first-child{border-top:0;margin-top:0;padding-top:4px}
+.nav-label{height:16px;margin:8px 10px 6px;font-size:11px;font-weight:600;color:var(--dim);white-space:nowrap}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 10px;margin:2px 0;border-radius:11px;border:1px solid transparent;color:var(--muted);font-size:14px;font-weight:500;white-space:nowrap;transition:color .18s,background .18s,border-color .18s}
+.nav-item .ic{width:30px;height:30px;min-width:30px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:rgba(15,23,42,.6);transition:.18s}
+.nav-item .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{color:var(--text);background:rgba(148,163,184,.06)}.nav-item:hover .ic{color:#e2e8f0;border-color:rgba(56,189,248,.28);background:rgba(30,41,59,.8)}
+.nav-item[aria-current="page"]{color:var(--text);background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(139,92,246,.06));border-color:rgba(56,189,248,.2)}
+.nav-item[aria-current="page"]:before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--blue),var(--violet));box-shadow:0 0 12px rgba(56,189,248,.6)}
+.nav-item[aria-current="page"] .ic{color:#67e8f9;border-color:rgba(56,189,248,.45);background:rgba(8,47,73,.5);box-shadow:0 0 16px rgba(56,189,248,.14)}
+.side-foot{padding:12px;border-top:1px solid var(--line);flex-shrink:0}.side-foot .nav-item{height:46px;border-color:var(--line);background:rgba(15,23,42,.5)}.side-foot .nav-item:hover{border-color:rgba(56,189,248,.3)}
+/* Page */
+.main{margin-left:var(--side-w);width:calc(100% - var(--side-w));padding:28px clamp(18px,4vw,55px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px;flex-wrap:wrap}
+.top h1{margin:0 0 4px;font-size:30px}.top p{margin:0;color:var(--muted)}
+.pill{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(52,211,153,.2);background:rgba(52,211,153,.06);border-radius:999px;color:#a7f3d0;font-size:12px}
+.pill.warn{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07);color:#fde68a}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.card{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(18px)}
+.card h2{margin:0 0 6px;font-size:18px}.card>p.sub,.sub{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+.layout{display:grid;gap:18px;margin-top:20px;align-items:start}
+.btn{border:1px solid var(--line);background:rgba(30,41,59,.6);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;transition:.18s}.btn:hover{border-color:rgba(56,189,248,.4);background:rgba(30,41,59,.9)}
+.btn.pri{background:linear-gradient(135deg,#0ea5e9,#7c3aed);border-color:transparent}.btn.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);color:#a7f3d0}.btn.bad{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:#fecaca}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.in{width:100%;background:rgba(15,23,42,.7);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}.in:focus{border-color:var(--blue)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:50;background:#0f172a;border:1px solid var(--line);border-left:4px solid var(--green);padding:12px 15px;border-radius:10px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s;font-size:13px;max-width:340px}.toast.show{transform:none;opacity:1}.toast.warn{border-left-color:var(--amber)}
+dialog{background:#0b1324;color:var(--text);border:1px solid rgba(56,189,248,.3);border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(2,6,23,.75);backdrop-filter:blur(6px)}
+dialog h3{margin:0 0 8px}dialog p{color:var(--muted);line-height:1.6;font-size:14px;margin:0 0 16px}.dlg-act{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:560px){.top h1{font-size:24px}.main{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.layout{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.alert{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:20px;padding:16px 18px;border-radius:16px;border:1px solid rgba(251,191,36,.3);background:linear-gradient(90deg,rgba(251,191,36,.1),rgba(251,191,36,.03))}
+.alert.calm{border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.05)}.alert b{display:block;font-size:15px}.alert span{color:var(--muted);font-size:13px}
+.row{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:15px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row b{display:block;font-size:14.5px;margin-bottom:3px}.row small{color:var(--muted);line-height:1.5;font-size:12.5px;display:block;max-width:380px}
+.switch{flex:none;width:46px;height:26px;border-radius:99px;border:1px solid var(--line);background:rgba(71,85,105,.5);position:relative;padding:0;transition:.2s}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#e2e8f0;transition:.2s}
+.switch[aria-checked=true]{background:linear-gradient(135deg,#0ea5e9,#7c3aed);border-color:transparent}.switch[aria-checked=true]:after{left:22px}
+.field{margin-top:14px}.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}.hint{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.5}.err{color:var(--red);font-size:12px;margin-top:6px}
+.tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.tab{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:600}
+.tab[aria-selected=true]{color:var(--text);background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.4)}.tab em{font-style:normal;margin-left:6px;opacity:.7}
+.reg{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:rgba(255,255,255,.02)}
+.reg.risky{border-color:rgba(251,191,36,.3)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6)}
+.reg>div:nth-child(2){min-width:0}.reg b{display:block;font-size:14.5px;overflow-wrap:anywhere}.reg .m{color:var(--muted);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.flag{font-size:11.5px;padding:3px 9px;border-radius:99px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fde68a}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:34px 10px;text-align:center;color:var(--muted);line-height:1.7}.empty b{display:block;color:var(--text);margin-bottom:4px}
+.log{list-style:none;margin:0;padding:0}.log li{display:flex;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.log li:first-child{border-top:0}.log time{white-space:nowrap;color:var(--dim)}
+details.dev{margin-top:14px;font-size:12.5px;color:var(--muted)}details.dev summary{cursor:pointer}details.dev pre{overflow:auto;background:rgba(15,23,42,.7);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:11.5px;line-height:1.5}
+.demo{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(56,189,248,.25);background:rgba(56,189,248,.06);font-size:12.5px;line-height:1.6;color:#bae6fd}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+@media(max-width:600px){.reg{grid-template-columns:auto 1fr}.reg .acts{grid-column:1/-1;justify-content:flex-start}}
+</style></head>
+<body>
+<aside class="side" id="side" aria-label="Settings"></aside>
+<main class="main">
+ <header class="top"><div><h1>Security</h1><p>Decide who is allowed to join your school.</p></div><div class="pill" id="statePill"></div></header>
+ <section class="alert" id="alert" aria-live="polite"></section>
+ <div class="layout">
+  <div>
+   <section class="card">
+    <h2>New sign-up protection</h2><p class="sub">Stop fraud and unwanted users before they reach your school.</p>
+    <div class="row"><div><b id="l1">Alert me about every new sign-up</b><small>You get an alert each time someone registers under your school, so nobody joins unnoticed.</small></div><button class="switch" role="switch" aria-labelledby="l1" id="swNotify"></button></div>
+    <div class="row"><div><b id="l2">Hold new sign-ups until I approve</b><small>People you haven't approved can't sign in. When this is off, new people join straight away and you can still remove them later.</small></div><button class="switch" role="switch" aria-labelledby="l2" id="swHold"></button></div>
+    <div class="row"><div><b id="l3">Also send alerts to my email</b><small>Saved as your preference. Emails can only be sent once the server side is connected.</small></div><button class="switch" role="switch" aria-labelledby="l3" id="swEmail"></button></div>
+    <div class="field"><label for="domains">School email domains</label><input class="in" id="domains" placeholder="school.edu.ng, mail.school.edu.ng" autocomplete="off"><div class="hint">Sign-ups from any other domain get a warning. Separate several domains with commas.</div><div class="err" id="domErr" role="alert"></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="saveDom">Save domains</button><button class="btn" id="sim">Simulate a new sign-up</button></div>
+    <div class="demo"><b>Prototype.</b> Decisions are saved in this browser only. To make them count at sign-in, the sign-up page must save each new registration with status “pending” and refuse sign-in unless the status is “allowed”. The saved format is below.</div>
+    <details class="dev"><summary>Saved format for developers</summary><pre>localStorage["ln_security_v1"] = {
+  settings: { notify, hold, email, domains },
+  regs: [{ id, name, email, role, at, attempts,
+           status: "pending" | "allowed" | "removed" }],
+  log:  [{ at, text }]
+}</pre></details>
+   </section>
+  </div>
+  <div>
+   <section class="card">
+    <h2>Sign-ups to review</h2><p class="sub" id="qSub"></p>
+    <div class="tabs" role="tablist" aria-label="Sign-up status" id="tabs"></div>
+    <div id="list" role="tabpanel"></div>
+   </section>
+   <section class="card" style="margin-top:18px"><h2>Recent decisions</h2><p class="sub">Every allow, remove and restore is recorded here.</p><ul class="log" id="log"></ul></section>
+  </div>
+ </div>
+</main>
+<dialog id="dlg" aria-labelledby="dTitle"><h3 id="dTitle"></h3><p id="dMsg"></p><div class="dlg-act"><button class="btn" id="dNo" type="button">Cancel</button><button class="btn" id="dOk" type="button"></button></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id);
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v===true)e.setAttribute(n,'');else if(v!==false&&v!=null)e.setAttribute(n,v)}k.flat(Infinity).forEach(x=>e.append(x instanceof Node?x:document.createTextNode(x??'')));return e}
+function toast(m,kind=''){const t=$('toast');t.textContent=m;t.className='toast show '+kind;clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3400)}
+function confirmDlg(title,msg,ok,danger,fn){$('dTitle').textContent=title;$('dMsg').textContent=msg;const b=$('dOk');b.textContent=ok;b.className='btn '+(danger?'bad':'pri');b.onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
+/* Same menu as settings.html. Static strings only (no user data), so innerHTML is safe. */
+function buildSide(cur){
+ const I={ov:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',acc:'<circle cx="12" cy="8" r="3.25"/><path d="M5.5 19.5c.9-3.15 3.25-4.75 6.5-4.75s5.6 1.6 6.5 4.75"/>',cus:'<path d="m12 3 1.55 5.45L19 10l-5.45 1.55L12 17l-1.55-5.45L5 10l5.45-1.55L12 3Z"/><path d="m19 16 .65 2.35L22 19l-2.35.65L19 22l-.65-2.35L16 19l2.35-.65L19 16Z"/>',edu:'<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/>',not:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',per:'<path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h10M18 17h2"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="17" r="2"/>',int:'<path d="M12 3 20 7.5 12 12 4 7.5 12 3Z"/><path d="m4 12.5 8 4.5 8-4.5"/><path d="m4 17 8 4 8-4"/>',sec:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',hlp:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',abt:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',trm:'<path d="M6 4h9l3 3v13H6z"/><path d="M15 4v4h3M9 12h6M9 16h6"/>',bk:'<path d="M19 12H5M11 6l-6 6 6 6"/>'};
+ const G=[['Workspace',[['settings.html','Settings Overview','ov'],['manage_account.html','Manage Account','acc'],['customization.html','Create Your Own','cus'],['education_structure.html','Education Structure','edu']]],['Preferences',[['notifications.html','Notifications','not'],['personalization.html','Personalization','per'],['integrations.html','Integrations','int']]],['System',[['security.html','Security','sec'],['help_support.html','Help & Support','hlp'],['about.html','About Lesson Notify','abt'],['terms_privacy.html','Terms & Privacy','trm']]]];
+ const it=([h,l,i])=>`<a class="nav-item" href="${h}"${h===cur?' aria-current="page"':''} title="${l.replace('&','&amp;')}"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></i><span class="lbl">${l.replace('&','&amp;')}</span></a>`;
+ $('side').innerHTML=`<div class="brand"><svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span class="brand-text">Lesson<i>Notify</i></span></div><nav class="nav">${G.map(([n,x])=>`<div class="nav-group"><div class="nav-label">${n}</div>${x.map(it).join('')}</div>`).join('')}</nav><div class="side-foot">${it(['admin.html','Back to Admin Console','bk']).replace(' aria-current="page"','')}</div>`;
+}
+
+buildSide('security.html');
+const KEY='ln_security_v1', now=Date.now(), ago=m=>new Date(now-m*60000).toISOString();
+const seed=()=>({settings:{notify:true,hold:true,email:false,domains:'stmarys-demo.edu.ng'},
+ regs:[['Chinwe Eze','chinwe.eze@stmarys-demo.edu.ng','Teacher',12,1,'pending'],['Mark Johnson','mark.j88@mailbox-temp.net','Admin',45,3,'pending'],['Aisha Bello','aisha.bello@stmarys-demo.edu.ng','Teacher',130,1,'pending'],['Daniel Okoro','danielokoro@gmail.com','Student',300,1,'pending'],['Support Team','support-team@secure-verify.co','Admin',1500,4,'pending'],['Ngozi Adams','ngozi.adams@stmarys-demo.edu.ng','Teacher',2900,1,'allowed'],['Samuel Idowu','samuel.idowu@stmarys-demo.edu.ng','Student',4300,1,'allowed'],['Peter Nnamdi','p.nnamdi77@free-mailer.xyz','Admin',5800,5,'removed']].map(([name,email,role,m,attempts,status],i)=>({id:'R'+(i+1),name,email,role,at:ago(m),attempts,status})),
+ log:[{at:ago(2900),text:'Allowed Ngozi Adams'},{at:ago(4300),text:'Allowed Samuel Idowu'},{at:ago(5700),text:'Removed Peter Nnamdi'}]});
+let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.settings&&Array.isArray(d.regs)&&Array.isArray(d.log))return d}catch(e){}const s=seed();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save in this browser.','warn')}};
+let tab='pending';
+const rel=iso=>{const m=Math.round((new Date(iso)-Date.now())/60000),f=new Intl.RelativeTimeFormat('en',{numeric:'auto'}),a=Math.abs(m);return a<60?f.format(m,'minute'):a<1440?f.format(Math.round(m/60),'hour'):f.format(Math.round(m/1440),'day')};
+const domainsList=()=>S.settings.domains.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+function flagsOf(r){const f=[],d=(r.email.split('@')[1]||'').toLowerCase(),ds=domainsList();if(ds.length&&!ds.includes(d))f.push('Email domain is not on your school list');if(r.role==='Admin')f.push('Asked for admin access');if(r.attempts>2)f.push(r.attempts+' sign-up attempts');return f}
+const addLog=t=>{S.log.unshift({at:new Date().toISOString(),text:t});S.log=S.log.slice(0,30)};
+function setStatus(r,status,verb){r.status=status;addLog(verb+' '+r.name);save();render();toast(verb+' '+r.name+'.',status==='removed'?'warn':'')}
+function render(){
+ const c=s=>S.regs.filter(r=>r.status===s).length,p=c('pending'),N=S.settings;
+ document.title=(p?'('+p+') ':'')+'Lesson Notify — Security';
+ $('statePill').className='pill'+(N.hold?'':' warn');$('statePill').replaceChildren(el('i',{class:'dot'}),N.hold?'Approval required':'Open sign-ups');
+ const al=$('alert');al.className='alert'+(p&&N.notify?'':' calm');
+ al.replaceChildren(el('div',{},el('b',{},p&&N.notify?(p===1?'1 new sign-up is waiting for you':p+' new sign-ups are waiting for you'):N.notify?'No sign-ups are waiting':'Sign-up alerts are off'),el('span',{},p&&N.notify?'They can’t sign in until you allow them.':N.notify?'You’ll be alerted the moment someone registers.':'Turn alerts on so no registration goes unnoticed.')),p&&N.notify?el('button',{class:'btn pri',onclick:()=>{tab='pending';render();$('list').scrollIntoView({behavior:'smooth',block:'start'})}},'Review sign-ups'):'');
+ [['swNotify','notify'],['swHold','hold'],['swEmail','email']].forEach(([id,k])=>$(id).setAttribute('aria-checked',String(!!N[k])));
+ if(document.activeElement!==$('domains'))$('domains').value=N.domains;
+ $('qSub').textContent=N.hold?'Allow people you know. Remove anyone you don’t recognise.':'Approval is off, so new people join straight away. You can still remove anyone here.';
+ $('tabs').replaceChildren(...[['pending','Waiting'],['allowed','Allowed'],['removed','Removed']].map(([k,l])=>el('button',{class:'tab',role:'tab','aria-selected':String(tab===k),onclick:()=>{tab=k;render()}},l,el('em',{},String(c(k))))));
+ const rows=S.regs.filter(r=>r.status===tab).sort((a,b)=>new Date(b.at)-new Date(a.at));
+ $('list').replaceChildren(...(rows.length?rows.map(row):[el('div',{class:'empty'},el('b',{},tab==='pending'?'Nothing to review':'Nobody here yet'),tab==='pending'?'New sign-ups will appear here for your decision.':'People you '+(tab==='allowed'?'allow':'remove')+' will appear here.')]));
+ $('log').replaceChildren(...(S.log.length?S.log.slice(0,8).map(l=>el('li',{},el('span',{},l.text),el('time',{datetime:l.at},rel(l.at)))):[el('li',{},'No decisions yet.')]));
+}
+function row(r){
+ const f=flagsOf(r),ini=r.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ const allow=()=>f.length&&r.status==='pending'?confirmDlg('Allow this sign-up?',r.name+' has warning signs: '+f.join('; ')+'. Allow anyway?','Allow anyway',false,()=>setStatus(r,'allowed','Allowed')):setStatus(r,'allowed','Allowed');
+ const remove=()=>confirmDlg('Remove '+r.name+'?',r.status==='allowed'?'They will lose access to your school and can’t sign in.':'They won’t be able to sign in to your school. You can restore them later.','Remove',true,()=>setStatus(r,'removed','Removed'));
+ const acts=r.status==='pending'?[el('button',{class:'btn ok',onclick:allow,'aria-label':'Allow '+r.name},'Allow'),el('button',{class:'btn bad',onclick:remove,'aria-label':'Remove '+r.name},'Remove')]:r.status==='allowed'?[el('button',{class:'btn bad',onclick:remove},'Remove access')]:[el('button',{class:'btn',onclick:()=>setStatus(r,'pending','Restored')},'Restore to waiting')];
+ return el('div',{class:'reg'+(f.length&&r.status==='pending'?' risky':'')},el('div',{class:'av','aria-hidden':'true'},ini),el('div',{},el('b',{},r.name),el('div',{class:'m'},r.email+' · '+r.role+' · '+rel(r.at)),f.length&&r.status!=='removed'?el('div',{class:'flags'},f.map(x=>el('span',{class:'flag'},x))):''),el('div',{class:'acts'},acts));
+}
+[['swNotify','notify'],['swHold','hold'],['swEmail','email']].forEach(([id,k])=>$(id).onclick=()=>{S.settings[k]=!S.settings[k];save();render();toast('Saved.')});
+$('saveDom').onclick=()=>{const v=$('domains').value.trim().toLowerCase(),list=v.split(',').map(x=>x.trim()).filter(Boolean);
+ if(list.length>10||list.some(d=>!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d))){$('domErr').textContent='Enter valid domains such as school.edu.ng, separated by commas (10 at most).';$('domains').setAttribute('aria-invalid','true');return}
+ $('domErr').textContent='';$('domains').removeAttribute('aria-invalid');S.settings.domains=list.join(', ');save();render();toast('School domains saved.')};
+$('sim').onclick=()=>{const P=[['Tolu Ade','tolu.ade@stmarys-demo.edu.ng','Teacher'],['Kemi Obi','kemi.obi@quickmail.biz','Student'],['Admin Helpdesk','helpdesk@verify-school.net','Admin'],['Femi Lawal','femi.lawal@gmail.com','Parent']],n=P[Math.floor(Math.random()*P.length)],id='R'+Date.now().toString(36);
+ const r={id,name:n[0],email:n[1],role:n[2],at:new Date().toISOString(),attempts:1,status:S.settings.hold?'pending':'allowed'};S.regs.push(r);addLog('New sign-up: '+r.name+(S.settings.hold?' (waiting)':' (joined, approval is off)'));save();if(S.settings.hold)tab='pending';render();
+ if(S.settings.notify)toast('New sign-up: '+r.name+(S.settings.hold?' is waiting for your approval.':' just joined.'),'warn')};
+$('dNo').onclick=()=>$('dlg').close();
+render();
+</script></body></html>

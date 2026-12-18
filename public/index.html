@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lext | Lesson Notify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">L</div>
+          <div>
+            <p class="eyebrow">Lesson Notify</p>
+            <h1>Lext</h1>
+          </div>
+        </div>
+
+        <nav class="nav-links">
+          <button class="nav-link active">Overview</button>
+          <button class="nav-link">Timetable</button>
+          <button class="nav-link">Notifications</button>
+          <button class="nav-link">Preferences</button>
+        </nav>
+
+        <div class="mini-card">
+          <p class="mini-label">Institution context</p>
+          <select id="institutionSelect"></select>
+          <select id="userSelect" class="mt-8"></select>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Institution dashboard</p>
+            <h2 id="heroTitle">School intelligence</h2>
+          </div>
+          <div class="status-pill" id="aiStatus">Mock AI mode</div>
+        </header>
+
+        <section class="overview-grid">
+          <div class="card large-card">
+            <div class="card-header">
+              <div>
+                <p class="mini-label">AI assistant</p>
+                <h3>Ask Lext</h3>
+              </div>
+            </div>
+
+            <div id="chatOutput" class="chat-output">
+              <div class="chat-message assistant">Hello. I can answer questions using the current institution timetable and approved settings.</div>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+              <input id="chatPrompt" type="text" placeholder="Ask about today’s lessons, next class, or reminders..." />
+              <button type="submit">Send</button>
+            </form>
+          </div>
+
+          <div class="card column-card">
+            <div class="card-header">
+              <div>
+                <p class="mini-label">Institution setup</p>
+                <h3>Onboarding assistant</h3>
+              </div>
+            </div>
+
+            <form id="onboardingForm" class="form-stack">
+              <input name="name" placeholder="Institution name" value="St. Claire Academy" />
+              <select name="type">
+                <option value="secondary">Secondary school</option>
+                <option value="university">University</option>
+                <option value="primary">Primary school</option>
+              </select>
+              <input name="country" placeholder="Country" value="United Kingdom" />
+              <input name="timezone" placeholder="Timezone" value="Europe/London" />
+              <input name="language" placeholder="Language" value="en" />
+              <select name="theme">
+                <option value="navy-cyan">Navy + cyan</option>
+                <option value="violet-navy">Violet + navy</option>
+              </select>
+              <button type="submit">Generate proposal</button>
+            </form>
+
+            <div id="proposalOutput" class="proposal-output empty-state">
+              Ready for configuration review.
+            </div>
+            <button id="approveConfigButton" class="secondary-button">Approve and save</button>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="mini-label">Timetable</p>
+                <h3>Upcoming schedule</h3>
+              </div>
+            </div>
+            <div id="timetableOutput" class="list-output"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="mini-label">Notifications</p>
+                <h3>Reminder center</h3>
+              </div>
+            </div>
+            <div id="notificationOutput" class="list-output"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <p class="mini-label">User settings</p>
+                <h3>Preferences</h3>
+              </div>
+            </div>
+            <form id="prefsForm" class="form-stack compact">
+              <input name="language" placeholder="Preferred language" value="en" />
+              <input name="reminderWindowMinutes" type="number" placeholder="Reminder window (minutes)" value="30" />
+              <select name="communicationStyle">
+                <option value="concise">Concise</option>
+                <option value="friendly">Friendly</option>
+                <option value="formal">Formal</option>
+              </select>
+              <button type="submit">Save preferences</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
