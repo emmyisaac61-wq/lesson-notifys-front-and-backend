@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.json">
+    <title>Lesson Notify — Delivery Logs</title>
+    <style>
+        /* --- CSS Variables for Theming --- */
+        :root {
+            --bg-main: #030712;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-alt: #e2e8f0;
+            --sidebar-bg: rgba(11, 15, 25, 0.95);
+            --header-bg: rgba(11, 15, 25, 0.85);
+            --card-bg: rgba(11, 15, 25, 0.7);
+            --border-color: rgba(255, 255, 255, 0.05);
+            --border-subtle: rgba(255, 255, 255, 0.03);
+            --table-th-bg: rgba(255, 255, 255, 0.03);
+            --table-border-dark: #1f2937;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --sidebar-shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Light Mode Overrides */
+        body.light-mode {
+            --bg-main: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-alt: #1e293b;
+            --sidebar-bg: rgba(255, 255, 255, 0.95);
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --card-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --border-subtle: rgba(0, 0, 0, 0.05);
+            --table-th-bg: rgba(0, 0, 0, 0.03);
+            --table-border-dark: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --sidebar-shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg-main); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            display: flex; 
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* --- Hover Expandable Sidebar --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 70px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--border-color);
+            overflow-x: hidden;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+
+        .sidebar:hover {
+            width: 250px;
+            box-shadow: 5px 0 25px var(--sidebar-shadow);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            height: 100%;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            border-radius: 0 20px 20px 0;
+            margin-right: 10px;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: #3b82f6;
+        }
+
+        .sidebar-icon {
+            min-width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 20px;
+        }
+
+        .sidebar-label {
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar:hover .sidebar-label {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .sidebar-brand svg {
+            min-width: 28px;
+            margin-right: 18px;
+            color: #10b981;
+        }
+
+        /* --- Main Content Wrapper --- */
+        .main-wrapper {
+            flex: 1;
+            margin-left: 70px; 
+            display: flex;
+            flex-direction: column;
+            min-width: 0; 
+        }
+
+        header {
+            background: var(--header-bg); 
+            backdrop-filter: blur(12px); 
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            transition: background 0.3s;
+        }
+        .header-title { font-weight: 700; font-size: 18px; color: var(--text-alt); }
+        .user-meta { display: flex; align-items: center; gap: 15px; font-size: 13.5px; color: var(--text-muted); }
+        .btn-logout { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-logout:hover { background: rgba(239, 68, 68, 0.2); }
+
+        .dashboard-container { max-width: 1200px; width: 100%; margin: 30px auto; padding: 0 20px; flex: 1; }
+        
+        .welcome-banner { 
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(37, 99, 235, 0.2); 
+            border-radius: 12px; padding: 30px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+        }
+        .welcome-banner h1 { font-size: 24px; font-weight: 800; margin-bottom: 5px; color: var(--text-main); }
+        .welcome-banner p { color: var(--text-muted); font-size: 14px; }
+
+        /* Filter Toolbar */
+        .filter-toolbar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .filter-group { display: flex; gap: 10px; align-items: center; }
+        .filter-select, .search-input {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .search-input { width: 240px; }
+
+        /* Content Sections */
+        .card-section {
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; padding: 25px; margin-bottom: 30px;
+            transition: background 0.3s;
+        }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-main); }
+        
+        /* Table Styles */
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        .data-table th { background: var(--table-th-bg); color: var(--text-muted); font-weight: 600; padding: 12px; border-bottom: 1px solid var(--table-border-dark); }
+        .data-table td { padding: 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-alt); }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+        .badge.delivered { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge.failed { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge.pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+        .tag-type { font-size: 11px; font-weight: 700; padding: 3px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+        .btn-action { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s; }
+        .btn-action:hover { background: #1d4ed8; }
+        
+        .btn-subtle { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-alt); padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: 0.2s; }
+        .btn-subtle:hover { background: rgba(255, 255, 255, 0.1); }
+    
+/* Delivery Operations v2 */
+:root{--accent:#3b82f6;--accent-2:#8b5cf6;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--panel:rgba(8,15,28,.78)}
+body{background:radial-gradient(circle at 75% 0%,rgba(37,99,235,.09),transparent 28%),radial-gradient(circle at 20% 60%,rgba(16,185,129,.045),transparent 30%),var(--bg-main)}
+.dashboard-container{max-width:1380px;margin:0 auto;padding:28px 28px 60px}
+.page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:22px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;color:#60a5fa;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+.page-intro h1{font-size:31px;letter-spacing:-.035em;margin:7px 0 6px}.page-intro p{max-width:720px;color:var(--text-muted);font-size:13px;line-height:1.7}
+.header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.primary-btn{background:linear-gradient(135deg,#2563eb,#4f46e5);border:1px solid rgba(96,165,250,.35);color:#fff;padding:10px 15px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(37,99,235,.16)}
+.status-strip{display:grid;grid-template-columns:1.15fr repeat(3,1fr);gap:10px;margin-bottom:18px}.status-card,.metric,.panel{background:linear-gradient(145deg,rgba(15,23,42,.82),rgba(7,13,25,.72));border:1px solid rgba(148,163,184,.11);box-shadow:0 16px 45px rgba(0,0,0,.13);backdrop-filter:blur(16px)}
+.status-card{padding:15px 16px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;min-height:70px}.status-card strong{font-size:13px}.status-card small{display:block;color:var(--text-muted);font-size:10px;margin-top:4px}.status-value{font-size:13px;font-weight:850}.status-value.online{color:#34d399}.status-value.warn{color:#fbbf24}
+.status-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.18);color:#60a5fa}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric{border-radius:15px;padding:17px;position:relative;overflow:hidden}.metric:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(59,130,246,.055),transparent 45%);pointer-events:none}.metric-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;font-weight:750}.metric-value{font-size:28px;font-weight:900;margin-top:7px;letter-spacing:-.04em}.metric-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;color:var(--text-muted);font-size:10px}.metric-bar{height:3px;background:rgba(255,255,255,.06);border-radius:5px;margin-top:12px;overflow:hidden}.metric-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}.panel{border-radius:16px;overflow:hidden}.panel-head{padding:17px 18px;border-bottom:1px solid rgba(148,163,184,.09);display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-title{font-size:14px;font-weight:850}.panel-subtitle{font-size:10px;color:var(--text-muted);margin-top:4px}.live-label{display:inline-flex;gap:6px;align-items:center;font-size:10px;color:#34d399;font-weight:750}.live-label i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 9px #34d399}
+.channel-stack{padding:4px 16px 16px}.channel-row{padding:13px 2px;border-bottom:1px solid rgba(148,163,184,.07)}.channel-row:last-child{border-bottom:0}.channel-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:7px}.channel-name{font-weight:750}.channel-percent{color:var(--text-muted)}.channel-track{height:6px;border-radius:99px;background:rgba(255,255,255,.055);overflow:hidden}.channel-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#8b5cf6)}.channel-meta{display:flex;justify-content:space-between;margin-top:6px;color:var(--text-muted);font-size:9px}
+.filter-panel{margin-top:14px;padding:14px}.filter-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.filter-main{display:flex;gap:8px;flex-wrap:wrap}.filter-select,.search-input,.date-input{height:38px;background:rgba(2,6,23,.42);border:1px solid rgba(148,163,184,.12);color:var(--text-main);padding:0 11px;border-radius:9px;font-size:11px;outline:none}.search-wrap{position:relative}.search-wrap svg{position:absolute;left:11px;top:11px;color:var(--text-muted)}.search-wrap .search-input{width:255px;padding-left:33px}.filter-select:focus,.search-input:focus,.date-input:focus{border-color:rgba(59,130,246,.55);box-shadow:0 0 0 3px rgba(59,130,246,.08)}
+.bulk-bar{display:none;align-items:center;justify-content:space-between;padding:10px 12px;margin-top:10px;border:1px solid rgba(59,130,246,.22);background:rgba(37,99,235,.08);border-radius:10px;font-size:11px}.bulk-bar.show{display:flex}.bulk-actions{display:flex;gap:7px}.btn-subtle{background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.13);color:var(--text-alt);padding:8px 11px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}.btn-subtle:hover{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:#93c5fd}.danger-btn:hover{color:#fca5a5!important;border-color:rgba(239,68,68,.3)!important;background:rgba(239,68,68,.08)!important}
+.table-panel{margin-top:14px}.table-wrap{overflow:auto}.data-table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;text-align:left;font-size:11px}.data-table th{background:rgba(15,23,42,.72);color:#64748b;font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;padding:12px 14px;border-bottom:1px solid rgba(148,163,184,.1);position:sticky;top:0;z-index:2}.data-table td{padding:13px 14px;border-bottom:1px solid rgba(148,163,184,.065);color:var(--text-alt);vertical-align:middle}.data-table tbody tr{transition:.18s}.data-table tbody tr:hover{background:rgba(59,130,246,.045)}.recipient{font-weight:750}.timestamp{color:var(--text-muted);white-space:nowrap}.event-title{font-weight:650}.event-sub{display:block;color:var(--text-muted);font-size:9px;margin-top:3px}.channel-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(148,163,184,.055);border:1px solid rgba(148,163,184,.1);font-size:9px;font-weight:800}.channel-chip:before{content:"";width:5px;height:5px;border-radius:50%;background:#60a5fa}.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:850}.badge:before{content:"";width:5px;height:5px;border-radius:50%}.badge.delivered{background:rgba(16,185,129,.09);color:#34d399;border:1px solid rgba(16,185,129,.18)}.badge.delivered:before{background:#34d399}.badge.failed{background:rgba(239,68,68,.09);color:#f87171;border:1px solid rgba(239,68,68,.18)}.badge.failed:before{background:#f87171}.badge.pending{background:rgba(245,158,11,.09);color:#fbbf24;border:1px solid rgba(245,158,11,.18)}.badge.pending:before{background:#fbbf24}.row-check{accent-color:#3b82f6}.empty-state{padding:35px;text-align:center;color:var(--text-muted);display:none}
+.detail-modal{position:fixed;inset:0;background:rgba(1,4,10,.74);backdrop-filter:blur(9px);display:none;place-items:center;z-index:500;padding:20px}.detail-modal.show{display:grid}.detail-card{width:min(680px,100%);background:linear-gradient(145deg,#0d1728,#070d18);border:1px solid rgba(96,165,250,.17);border-radius:20px;padding:22px;box-shadow:0 30px 100px rgba(0,0,0,.6)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}.detail-item{background:rgba(255,255,255,.025);border:1px solid rgba(148,163,184,.09);border-radius:11px;padding:12px}.detail-item small{display:block;color:#64748b;font-size:8px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:5px}.timeline{border-left:1px solid rgba(59,130,246,.28);padding-left:17px;display:grid;gap:14px}.timeline div{position:relative;font-size:10px;color:var(--text-muted)}.timeline div:before{content:"";position:absolute;left:-22px;top:2px;width:7px;height:7px;border-radius:50%;background:#3b82f6;box-shadow:0 0 10px rgba(59,130,246,.5)}.timeline b{display:block;font-size:11px;color:var(--text-main);margin-bottom:3px}.retry-btn{background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.22);color:#fbbf24;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:10px;font-weight:800}
+@media(max-width:1100px){.status-strip{grid-template-columns:repeat(2,1fr)}.workspace-grid{grid-template-columns:1fr}.filter-row{grid-template-columns:1fr}.search-wrap .search-input{width:100%}.search-wrap{flex:1;min-width:220px}}@media(max-width:760px){.dashboard-container{padding:20px 15px 40px}.page-intro{align-items:flex-start;flex-direction:column}.metric-grid{grid-template-columns:repeat(2,1fr)}.status-strip{grid-template-columns:1fr}.filter-main{width:100%}.filter-select,.date-input{flex:1;min-width:130px}}@media(max-width:520px){.metric-grid{grid-template-columns:1fr 1fr}.metric-value{font-size:23px}.page-intro h1{font-size:25px}.header-actions{width:100%}.header-actions button{flex:1}.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span class="sidebar-label" style="font-size: 18px; font-weight: 900;">Lesson<span style="color: #10b981;">Notify</span></span>
+        </div>
+
+ <ul class="sidebar-menu">
+        <li><a class="sidebar-item" href="admin.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+            <span class="sidebar-label">Dashboard</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="timetable.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <span class="sidebar-label">Planning Hub</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="instructors.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <span class="sidebar-label">People</span>
+        </a></li>
+
+        <li><a class="sidebar-item active" href="delivery_logs.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+            <span class="sidebar-label">Delivery Logs</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="communication.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <span class="sidebar-label">Communication</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="workspace.html">
+            <div class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg></div>
+            <span class="sidebar-label">Workspace</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="research.html">
+            <div class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5"/></svg></div>
+            <span class="sidebar-label">Research Hub</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="admin_payments.html">
+            <div class="sidebar-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="7" y1="15" x2="11" y2="15"/></svg></div>
+            <span class="sidebar-label">Payment Management</span>
+        </a></li>
+
+        <li><a class="sidebar-item" href="virtual_classroom.html">
+            <div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+            <span class="sidebar-label">Live Classroom</span>
+        </a></li>
+
+        <li style="margin-top: auto; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                <a class="sidebar-item" href="settings.html">
+                    <div class="sidebar-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </div>
+                    <span class="sidebar-label">Settings</span>
+                </a>
+            </li>
+    </ul>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        <header>
+            <div class="header-title">Delivery Logs <span style="font-size: 11px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(59, 130, 246, 0.2); margin-left: 10px;">Admin Access</span></div>
+            <div class="user-meta">
+                <span id="adminNameDisplay">Workspace Admin</span>
+                <button class="btn-logout" id="btnLogout">Sign Out</button>
+            </div>
+        </header>
+
+        <div class="dashboard-container">
+            <section class="page-intro">
+                <div>
+                    <div class="eyebrow"><span class="eyebrow-dot"></span>Operations / Delivery Intelligence</div>
+                    <h1>Notification Activity Center</h1>
+                    <p>A structured view of every notification sent by Lesson Notify. Monitor delivery health, investigate exceptions, filter transmissions and prepare retries from one workspace.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-subtle" id="clearFilters">Reset Filters</button>
+                    <button class="primary-btn" id="btnExportCSV">Export Report</button>
+                </div>
+            </section>
+
+            <section class="status-strip">
+                <div class="status-card"><div><strong>Delivery Engine</strong><small>Core routing service</small></div><div class="status-value online">● Online</div></div>
+                <div class="status-card"><div><strong>Queue</strong><small>Waiting transmissions</small></div><div class="status-value">12</div></div>
+                <div class="status-card"><div><strong>Last Sync</strong><small>Telemetry refresh</small></div><div class="status-value" id="lastSync">Just now</div></div>
+                <div class="status-card"><div><strong>Tenant Scope</strong><small>Workspace isolation</small></div><div class="status-value online">School</div></div>
+            </section>
+
+            <section class="metric-grid">
+                <div class="metric"><div class="metric-label">Delivery Rate</div><div class="metric-value">98.6%</div><div class="metric-foot"><span>Today</span><span style="color:#34d399">+1.8%</span></div><div class="metric-bar"><span style="width:98.6%"></span></div></div>
+                <div class="metric"><div class="metric-label">Total Attempts</div><div class="metric-value">1,284</div><div class="metric-foot"><span>All channels</span><span>24h</span></div><div class="metric-bar"><span style="width:76%"></span></div></div>
+                <div class="metric"><div class="metric-label">Pending</div><div class="metric-value">12</div><div class="metric-foot"><span>Awaiting response</span><span style="color:#fbbf24">Monitor</span></div><div class="metric-bar"><span style="width:18%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></span></div></div>
+                <div class="metric"><div class="metric-label">Failed</div><div class="metric-value">18</div><div class="metric-foot"><span>Needs attention</span><span style="color:#f87171">Review</span></div><div class="metric-bar"><span style="width:10%;background:linear-gradient(90deg,#ef4444,#f87171)"></span></div></div>
+            </section>
+
+            <div class="workspace-grid">
+                <main>
+                    <section class="panel filter-panel">
+                        <div class="filter-row">
+                            <div class="filter-main">
+                                <select class="filter-select" id="statusFilter"><option value="all">All Statuses</option><option value="delivered">Delivered</option><option value="failed">Failed</option><option value="pending">Pending</option></select>
+                                <select class="filter-select" id="typeFilter"><option value="all">All Alert Types</option><option value="sms">SMS</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select>
+                                <select class="filter-select" id="channelFilter"><option value="all">All Channels</option><option value="sms">SMS</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="in-app">In-App</option></select>
+                                <input type="date" class="date-input" id="dateFilter">
+                                <div class="search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input type="text" class="search-input" id="searchInput" placeholder="Search recipient, event or channel..."></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="bulk-bar" id="bulkBar"><span><b id="selectedCount">0</b> transmissions selected</span><div class="bulk-actions"><button class="btn-subtle" onclick="retrySelected()">Retry Selected</button><button class="btn-subtle danger-btn" onclick="clearSelection()">Clear</button></div></div>
+
+                    <section class="panel table-panel">
+                        <div class="panel-head"><div><div class="panel-title">Recent Transmissions</div><div class="panel-subtitle">Live operational records from the current workspace</div></div><span class="live-label"><i></i>Last 24 hours</span></div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr><th><input class="row-check" type="checkbox" id="selectAll"></th><th>Timestamp</th><th>Recipient</th><th>Trigger Event</th><th>Channel</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+                                <tbody>
+                                    <tr><td><input class="row-check row-select" type="checkbox"></td><td class="timestamp">Today, 08:50 AM</td><td class="recipient">Dr. Samuel K.</td><td><span class="event-title">Advanced Network Architecture</span><span class="event-sub">10 Minute Warning</span></td><td><span class="channel-chip">SMS</span></td><td><span class="badge delivered">Delivered</span></td><td style="text-align:right"><button class="btn-subtle" onclick="openDetails('Delivered','SMS','Dr. Samuel K.','Advanced Network Architecture','10 Minute Warning','Message delivered to provider and acknowledged.')">View</button></td></tr>
+                                    <tr><td><input class="row-check row-select" type="checkbox"></td><td class="timestamp">Today, 08:50 AM</td><td class="recipient">Dr. Samuel K.</td><td><span class="event-title">Advanced Network Architecture</span><span class="event-sub">10 Minute Warning</span></td><td><span class="channel-chip">Email</span></td><td><span class="badge delivered">Delivered</span></td><td style="text-align:right"><button class="btn-subtle" onclick="openDetails('Delivered','Email','Dr. Samuel K.','Advanced Network Architecture','10 Minute Warning','Email accepted by provider.')">View</button></td></tr>
+                                    <tr><td><input class="row-check row-select" type="checkbox"></td><td class="timestamp">Today, 01:20 PM</td><td class="recipient">Sarah Jenkins</td><td><span class="event-title">UI/UX Systems &amp; Design Thinking</span><span class="event-sub">10 Minute Warning</span></td><td><span class="channel-chip">SMS</span></td><td><span class="badge pending">Pending</span></td><td style="text-align:right"><button class="btn-subtle" onclick="openDetails('Pending','SMS','Sarah Jenkins','UI/UX Systems & Design Thinking','10 Minute Warning','Awaiting provider delivery confirmation.')">View</button></td></tr>
+                                    <tr><td><input class="row-check row-select" type="checkbox"></td><td class="timestamp">Yesterday, 10:20 AM</td><td class="recipient">Prof. Adaeze O.</td><td><span class="event-title">Database Systems &amp; Concurrency</span><span class="event-sub">10 Minute Warning</span></td><td><span class="channel-chip">SMS</span></td><td><span class="badge failed">Failed</span></td><td style="text-align:right"><button class="btn-subtle" onclick="openDetails('Failed','SMS','Prof. Adaeze O.','Database Systems & Concurrency','10 Minute Warning','Provider rejected the destination. Review the recipient number and retry.')">Check Error</button></td></tr>
+                                </tbody>
+                            </table>
+                            <div class="empty-state" id="emptyState">No transmissions match the current filters.</div>
+                        </div>
+                    </section>
+                </main>
+
+                <aside>
+                    <section class="panel">
+                        <div class="panel-head"><div><div class="panel-title">Channel Health</div><div class="panel-subtitle">Current delivery distribution</div></div></div>
+                        <div class="channel-stack">
+                            <div class="channel-row"><div class="channel-top"><span class="channel-name">SMS</span><span class="channel-percent">99.1%</span></div><div class="channel-track"><span style="width:99.1%"></span></div><div class="channel-meta"><span>842 attempts</span><span>8 exceptions</span></div></div>
+                            <div class="channel-row"><div class="channel-top"><span class="channel-name">Email</span><span class="channel-percent">98.8%</span></div><div class="channel-track"><span style="width:98.8%"></span></div><div class="channel-meta"><span>318 attempts</span><span>4 exceptions</span></div></div>
+                            <div class="channel-row"><div class="channel-top"><span class="channel-name">WhatsApp</span><span class="channel-percent">97.9%</span></div><div class="channel-track"><span style="width:97.9%"></span></div><div class="channel-meta"><span>102 attempts</span><span>3 exceptions</span></div></div>
+                            <div class="channel-row"><div class="channel-top"><span class="channel-name">In-App</span><span class="channel-percent">100%</span></div><div class="channel-track"><span style="width:100%"></span></div><div class="channel-meta"><span>22 attempts</span><span>0 exceptions</span></div></div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+<div class="detail-modal" id="detailModal" onclick="if(event.target===this)closeDetails()"><div class="detail-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:10px;color:#60a5fa;font-weight:800;letter-spacing:.1em">TRANSMISSION DETAIL</div><h2 id="detailTitle" style="margin:5px 0;font-size:19px">Delivery</h2></div><button class="btn-subtle" onclick="closeDetails()">Close</button></div><div class="detail-grid"><div class="detail-item"><small>Recipient</small><span id="dRecipient"></span></div><div class="detail-item"><small>Channel</small><span id="dChannel"></span></div><div class="detail-item"><small>Trigger</small><span id="dTrigger"></span></div><div class="detail-item"><small>Status</small><span id="dStatus"></span></div></div><div class="timeline"><div><b>Transmission created</b><span class="muted">Request accepted by Lesson Notify.</span></div><div><b>Provider handoff</b><span class="muted">Channel routing completed.</span></div><div><b>Latest event</b><span class="muted" id="dMessage"></span></div></div><button class="retry-btn" style="margin-top:18px" onclick="retryFromDetail()">↻ Retry transmission</button></div></div>
+    <script>
+        const savedTheme = localStorage.getItem('lesson_notify_theme'); 
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-mode');
+        }
+
+        const adminName = localStorage.getItem('ln_user_name') || 'Workspace Admin';
+        document.getElementById('adminNameDisplay').textContent = adminName;
+
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = '/auth.html?mode=signin';
+        });
+
+        /* --- Delivery log controls --- */
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const channelFilter = document.getElementById('channelFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const clearFilters = document.getElementById('clearFilters');
+        const bulkBar = document.getElementById('bulkBar');
+        const selectedCount = document.getElementById('selectedCount');
+        const selectAll = document.getElementById('selectAll');
+        const emptyState = document.getElementById('emptyState');
+
+        function filterTable(){
+            const term=searchInput.value.toLowerCase().trim();
+            const st=statusFilter.value.toLowerCase();
+            const typ=typeFilter.value.toLowerCase();
+            const ch=channelFilter.value.toLowerCase();
+            let visible=0;
+            document.querySelectorAll('.data-table tbody tr').forEach(row=>{
+                const cells=row.cells;
+                const recipient=cells[2].textContent.toLowerCase();
+                const event=cells[3].textContent.toLowerCase();
+                const method=cells[4].textContent.toLowerCase();
+                const status=(cells[5].querySelector('.badge')?.textContent||'').toLowerCase();
+                const matches=(recipient.includes(term)||event.includes(term)||method.includes(term)) && (st==='all'||status.includes(st)) && (typ==='all'||method.includes(typ)) && (ch==='all'||method.includes(ch));
+                row.style.display=matches?'':'none';
+                if(matches) visible++;
+            });
+            emptyState.style.display=visible?'none':'block';
+        }
+        [searchInput,statusFilter,typeFilter,channelFilter,dateFilter].forEach(el=>el.addEventListener('input',filterTable));
+        clearFilters.addEventListener('click',()=>{searchInput.value='';statusFilter.value='all';typeFilter.value='all';channelFilter.value='all';dateFilter.value='';filterTable();});
+        function updateSelection(){const selected=[...document.querySelectorAll('.row-select:checked')];selectedCount.textContent=selected.length;bulkBar.classList.toggle('show',selected.length>0);}
+        document.querySelectorAll('.row-select').forEach(c=>c.addEventListener('change',updateSelection));
+        selectAll.addEventListener('change',()=>{document.querySelectorAll('.row-select').forEach(c=>c.checked=selectAll.checked);updateSelection();});
+        function clearSelection(){document.querySelectorAll('.row-select').forEach(c=>c.checked=false);selectAll.checked=false;updateSelection();}
+        function retrySelected(){const n=document.querySelectorAll('.row-select:checked').length;if(!n)return;alert(n+' transmission(s) queued for retry in the frontend preview.');clearSelection();}
+        function openDetails(status,channel,recipient,trigger,sub,message){document.getElementById('detailTitle').textContent=status+' • '+channel;document.getElementById('dRecipient').textContent=recipient;document.getElementById('dChannel').textContent=channel;document.getElementById('dTrigger').textContent=trigger+' — '+sub;document.getElementById('dStatus').textContent=status;document.getElementById('dMessage').textContent=message;document.getElementById('detailModal').classList.add('show');}
+        function closeDetails(){document.getElementById('detailModal').classList.remove('show')}
+        function retryFromDetail(){alert('Transmission queued for retry in the frontend preview.');closeDetails()}
+        setInterval(()=>{document.getElementById('lastSync').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});},30000);
+
+        /* --- Activated Export CSV Functionality --- */
+        function exportTableToCSV(filename) {
+            const csv = [];
+            const rows = document.querySelectorAll(".data-table tr");
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = [], cols = rows[i].querySelectorAll("th, td");
+                
+                // Exclude the last column ('Details' action column) from CSV output
+                for (let j = 1; j < cols.length - 1; j++) {
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, " ").replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(","));
+            }
+
+            // Create download link for the CSV file
+            const csvFile = new Blob([csv.join("\n")], { type: "text/csv" });
+            const downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        document.getElementById('btnExportCSV').addEventListener('click', () => {
+            exportTableToCSV('lesson_notify_delivery_logs.csv');
+        });
+    </script>
+</body>
+</html>

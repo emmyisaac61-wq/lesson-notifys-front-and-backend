@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson Notify — Notification Control Center</title>
+<style>
+:root{
+--bg:#020617;--panel:rgba(8,15,30,.82);--text:#f8fafc;
+--muted:#94a3b8;--dim:#64748b;--line:rgba(148,163,184,.14);
+--blue:#38bdf8;--violet:#8b5cf6;--green:#34d399;
+--shadow:0 24px 80px rgba(0,0,0,.35);
+--side-w:76px;--side-open:272px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+background:radial-gradient(circle at 78% 5%,rgba(56,189,248,.12),transparent 30%),
+radial-gradient(circle at 20% 85%,rgba(139,92,246,.12),transparent 30%),var(--bg);
+color:var(--text);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;
+background-image:linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),
+linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);
+background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 92%)}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.side{position:fixed;inset:0 auto 0 0;width:var(--side-w);z-index:10;
+display:flex;flex-direction:column;overflow:hidden;background:rgba(2,6,23,.92);
+backdrop-filter:blur(24px);border-right:1px solid var(--line);
+transition:width .24s cubic-bezier(.4,0,.2,1),box-shadow .24s}
+.side:hover,.side:focus-within{width:var(--side-open);box-shadow:24px 0 60px #0007}
+.side:after{content:"";position:absolute;top:0;right:0;bottom:0;width:1px;
+background:linear-gradient(to bottom,rgba(56,189,248,.5),rgba(139,92,246,.25),transparent);
+pointer-events:none}
+.brand{display:flex;align-items:center;padding:22px 24px 0;margin-bottom:18px;white-space:nowrap}
+.brand-mark{width:28px;height:28px;min-width:28px;margin-right:18px;color:#10b981}
+.brand-text{font-size:18px;font-weight:900}
+.brand-text i{font-style:normal;color:#10b981}
+.brand-text,.nav-label,.lbl{opacity:0;transition:opacity .16s}
+.side:hover .brand-text,.side:hover .nav-label,.side:hover .lbl,
+.side:focus-within .brand-text,.side:focus-within .nav-label,.side:focus-within .lbl{
+opacity:1;transition:opacity .2s ease .08s}
+.nav{flex:1;overflow-y:auto;padding:8px 12px 12px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-group{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+.nav-group:first-child{border-top:0;margin-top:0;padding-top:4px}
+.nav-label{height:16px;margin:8px 10px 6px;font-size:11px;font-weight:600;color:var(--dim);white-space:nowrap}
+.nav-item{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 10px;
+margin:2px 0;border-radius:11px;border:1px solid transparent;color:var(--muted);
+font-size:14px;font-weight:500;white-space:nowrap;transition:.18s}
+.nav-item .ic{width:30px;height:30px;min-width:30px;display:grid;place-items:center;
+border-radius:8px;border:1px solid var(--line);background:rgba(15,23,42,.6)}
+.nav-item .ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;
+stroke-linecap:round;stroke-linejoin:round}
+.nav-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{color:var(--text);background:rgba(148,163,184,.06)}
+.nav-item[aria-current=page]{color:var(--text);
+background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(139,92,246,.06));
+border-color:rgba(56,189,248,.2)}
+.nav-item[aria-current=page]:before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;
+width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--blue),var(--violet))}
+.nav-item[aria-current=page] .ic{color:#67e8f9;border-color:rgba(56,189,248,.45);
+background:rgba(8,47,73,.5)}
+.side-foot{padding:12px;border-top:1px solid var(--line)}
+.side-foot .nav-item{height:46px;border-color:var(--line);background:rgba(15,23,42,.5)}
+.main{margin-left:var(--side-w);width:calc(100% - var(--side-w));
+padding:28px clamp(18px,4vw,55px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;
+border-bottom:1px solid var(--line);padding-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--blue);text-transform:uppercase}
+.top h1{margin:7px 0 5px;font-size:30px;letter-spacing:-.7px}
+.top p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.status{display:flex;align-items:center;gap:8px;padding:10px 13px;
+border:1px solid rgba(52,211,153,.2);background:rgba(52,211,153,.06);
+border-radius:999px;color:#a7f3d0;font-size:12px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{margin-top:26px;padding:28px;border:1px solid rgba(56,189,248,.16);
+background:linear-gradient(135deg,rgba(14,165,233,.09),rgba(139,92,246,.08)),var(--panel);
+border-radius:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;
+right:-100px;top:-150px;background:rgba(56,189,248,.1);filter:blur(15px);pointer-events:none}
+.hero h2{margin:8px 0;font-size:25px;letter-spacing:-.5px}
+.hero p{max-width:760px;color:var(--muted);line-height:1.8;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.metric{padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.metric b{font-size:18px}.metric span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 13px}
+.section-head h2{font-size:16px;margin:0}
+.section-head p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.badge{font-size:10px;color:#a5f3fc;background:rgba(56,189,248,.08);
+border:1px solid rgba(56,189,248,.18);padding:7px 10px;border-radius:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{padding:22px;border:1px solid var(--line);border-radius:18px;
+background:var(--panel);backdrop-filter:blur(18px);transition:border-color .2s;
+min-width:0;scroll-margin-top:20px}
+.card:hover{border-color:rgba(56,189,248,.3)}
+.tag{font-size:10px;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase}
+.card h3{margin:10px 0 7px;font-size:16px}
+.card-intro{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 17px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;
+padding:14px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row-copy{min-width:0}
+.row-copy strong{display:block;font-size:12px;font-weight:650}
+.row-copy span{display:block;color:var(--muted);font-size:11px;line-height:1.65;margin-top:5px}
+.toggle{position:relative;display:inline-block;width:40px;height:23px;flex-shrink:0}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.slider{position:absolute;inset:0;border-radius:20px;background:#334155;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;
+border-radius:50%;background:#e2e8f0;transition:.2s}
+.toggle input:checked+.slider{background:linear-gradient(90deg,var(--blue),var(--violet))}
+.toggle input:checked+.slider:before{transform:translateX(17px);background:white}
+.toggle input:focus-visible+.slider{outline:2px solid var(--blue);outline-offset:3px}
+.channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.channel{display:block;padding:14px;border:1px solid var(--line);border-radius:13px;
+background:rgba(255,255,255,.02);cursor:pointer;transition:.2s}
+.channel:has(input:checked){border-color:rgba(56,189,248,.55);
+background:linear-gradient(135deg,rgba(56,189,248,.09),rgba(139,92,246,.08))}
+.channel-top{display:flex;align-items:center;justify-content:space-between}
+.channel-icon{font-size:20px}
+.channel input{accent-color:var(--blue);width:15px;height:15px}
+.channel strong{display:block;font-size:12px;margin-top:11px}
+.channel small{display:block;color:var(--muted);font-size:10px;line-height:1.65;margin-top:5px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field label{display:block;font-size:11px;font-weight:650;margin-bottom:8px}
+.field input,.field select{width:100%;min-width:0;padding:11px 12px;
+color:var(--text);background:#0b1224;border:1px solid var(--line);
+border-radius:10px;outline:none;font-size:12px}
+.field select option{background:#0b1224;color:white}
+.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #38bdf81a}
+.help{font-size:10px;color:var(--muted);line-height:1.65;margin-top:7px}
+.note{padding:12px 14px;border-radius:11px;background:rgba(56,189,248,.055);
+border:1px solid rgba(56,189,248,.16);font-size:11px;line-height:1.75;color:#bae6fd;margin-top:14px}
+.note.warning{background:rgba(251,191,36,.055);border-color:rgba(251,191,36,.2);color:#fde68a}
+.preview{display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid var(--line);
+border-radius:13px;background:rgba(255,255,255,.025)}
+.preview-icon{width:38px;height:38px;flex-shrink:0;border-radius:11px;
+display:grid;place-items:center;background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.22)}
+.preview strong{font-size:12px}
+.preview p{font-size:11px;color:var(--muted);line-height:1.7;margin:5px 0 0}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:15px;
+border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.actions small{font-size:10px;color:var(--muted);line-height:1.6}
+.buttons{display:flex;gap:9px;flex-wrap:wrap}
+.btn{padding:11px 15px;border-radius:10px;border:1px solid var(--line);
+color:var(--text);background:rgba(255,255,255,.035);font-size:11px;font-weight:650;cursor:pointer;transition:.2s}
+.btn:hover{border-color:rgba(56,189,248,.4)}
+.btn-primary{background:linear-gradient(100deg,#0284c7,#6257e8);
+border-color:rgba(56,189,248,.4);color:white}
+.btn-primary:hover{filter:brightness(1.12)}
+.footer{margin-top:30px;color:var(--dim);font-size:10px;letter-spacing:1.2px;padding-bottom:25px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:30;max-width:calc(100vw - 32px);
+padding:14px 18px;border-radius:12px;background:#0f1b30;border:1px solid rgba(56,189,248,.3);
+color:#e0f2fe;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);
+pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){
+ .main{padding:20px 14px}.top{align-items:flex-start;flex-direction:column}
+ .top h1{font-size:25px}.hero{padding:20px}.hero h2{font-size:22px}
+ .metrics{grid-template-columns:1fr}.channels{grid-template-columns:1fr}
+ .channel{display:grid;grid-template-columns:1fr;gap:0}
+ .field-grid{grid-template-columns:1fr}.card{padding:17px}
+ .actions{align-items:flex-start;flex-direction:column}.buttons{width:100%}
+ .buttons .btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<aside class="side" aria-label="Settings navigation">
+  <a class="brand" href="settings.html">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>
+    </svg>
+    <span class="brand-text">Lesson<i>Notify</i></span>
+  </a>
+  <nav class="nav">
+    <div class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item" href="settings.html"><i class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></i><span class="lbl">Settings Overview</span></a>
+      <a class="nav-item" href="manage_account.html"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 19.5c.9-3.15 3.25-4.75 6.5-4.75s5.6 1.6 6.5 4.75"/></svg></i><span class="lbl">Manage Account</span></a>
+      <a class="nav-item" href="customization.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 1.55 5.45L19 10l-5.45 1.55L12 17l-1.55-5.45L5 10l5.45-1.55L12 3Z"/></svg></i><span class="lbl">Create Your Own</span></a>
+      <a class="nav-item" href="education_structure.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg></i><span class="lbl">Education Structure</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Preferences</div>
+      <a class="nav-item" href="notifications.html" aria-current="page"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></i><span class="lbl">Notifications</span></a>
+      <a class="nav-item" href="personalization.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h10M18 17h2"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg></i><span class="lbl">Personalization</span></a>
+      <a class="nav-item" href="integrations.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 12.5 8 4.5 8-4.5M4 17l8 4 8-4"/></svg></i><span class="lbl">Integrations</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">System</div>
+      <a class="nav-item" href="security.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></i><span class="lbl">Security</span></a>
+      <a class="nav-item" href="help_support.html"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i><span class="lbl">Help &amp; Support</span></a>
+      <a class="nav-item" href="about.html"><i class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></i><span class="lbl">About Lesson Notify</span></a>
+      <a class="nav-item" href="terms_privacy.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M15 4v4h3M9 12h6M9 16h6"/></svg></i><span class="lbl">Terms &amp; Privacy</span></a>
+    </div>
+  </nav>
+  <div class="side-foot"><a class="nav-item" href="admin.html"><i class="ic"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></i><span class="lbl">Back to Admin Console</span></a></div>
+</aside>
+
+<main class="main">
+<header class="top">
+  <div><div class="eyebrow">SYS // SETTINGS CONTROL CENTER</div>
+    <h1>Notifications</h1>
+    <p>Configure school alerts, delivery channels and reminder automation.</p>
+  </div>
+  <div class="status"><i class="dot"></i> Preferences ready</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">AUTOMATION // ALERT CONTROL</div>
+  <h2>Keep every class on schedule.</h2>
+  <p>Configure how Lesson Notify handles class reminders, urgent alerts, quiet hours and temporary connection failures. Your preferences are saved locally in this frontend demo.</p>
+  <div class="metrics">
+    <div class="metric"><b id="metricChannels">02</b><span>Selected channels</span></div>
+    <div class="metric"><b id="metricReminder">15m</b><span>Reminder lead time</span></div>
+    <div class="metric"><b id="metricQuiet">ON</b><span>Quiet hours</span></div>
+  </div>
+</section>
+
+<div class="section-head"><div><h2>01 // Delivery channels</h2><p>Choose one, two or all available notification methods.</p></div><span class="badge" id="channelCount">2 selected</span></div>
+<section class="card">
+  <div class="tag">Network // Messaging</div><h3>Preferred notification methods</h3>
+  <p class="card-intro">Select the channels the backend should use when delivering school alerts.</p>
+  <div class="channels">
+    <label class="channel"><div class="channel-top"><span class="channel-icon">✉</span><input type="checkbox" name="channel" value="email" checked></div><strong>Email</strong><small>Announcements, summaries and detailed reminders.</small></label>
+    <label class="channel"><div class="channel-top"><span class="channel-icon">▤</span><input type="checkbox" name="channel" value="sms" checked></div><strong>SMS</strong><small>Short alerts for time-sensitive school events.</small></label>
+    <label class="channel"><div class="channel-top"><span class="channel-icon">◉</span><input type="checkbox" name="channel" value="whatsapp"></div><strong>WhatsApp</strong><small>Messaging through an approved WhatsApp Business provider.</small></label>
+  </div>
+  <div class="note" id="channelNote">Email and SMS are selected. Delivery requires configured providers and valid recipient contact details.</div>
+</section>
+
+<div class="section-head"><div><h2>02 // Reminder schedule</h2><p>Choose when event and class reminders should be triggered.</p></div></div>
+<section class="grid">
+  <article class="card">
+    <div class="tag">Timing // Schedule</div><h3>Reminder timing</h3>
+    <p class="card-intro">Set the default lead time before a scheduled class or event.</p>
+    <div class="field"><label for="beforeMinutes">Send reminder before event</label>
+      <select id="beforeMinutes"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15" selected>15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="1440">1 day</option></select>
+      <div class="help">The backend scheduler must use this value to dispatch reminders.</div>
+    </div>
+    <div class="field" style="margin-top:17px"><label for="timezone">School time zone</label>
+      <select id="timezone"><option value="Africa/Lagos">Africa/Lagos — WAT (UTC+1)</option><option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option><option value="America/Chicago">America/Chicago</option><option value="America/Los_Angeles">America/Los_Angeles</option><option value="UTC">UTC</option></select>
+    </div>
+  </article>
+  <article class="card">
+    <div class="tag">Reliability // Retry policy</div><h3>Failed delivery handling</h3>
+    <p class="card-intro">Configure retry behavior for the future delivery service.</p>
+    <div class="field"><label for="retryMinutes">Retry after</label>
+      <select id="retryMinutes"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
+    </div>
+    <div class="field" style="margin-top:17px"><label for="maxRetries">Maximum retry attempts</label>
+      <select id="maxRetries"><option value="1">1 attempt</option><option value="2">2 attempts</option><option value="3" selected>3 attempts</option><option value="5">5 attempts</option></select>
+    </div>
+  </article>
+</section>
+
+<div class="section-head"><div><h2>03 // Quiet hours &amp; urgent alerts</h2><p>Configure quiet-hour behavior within Lesson Notify.</p></div></div>
+<section class="card">
+  <div class="tag">Priority // Focus mode</div><h3>Do Not Disturb rules</h3>
+  <div class="row"><div class="row-copy"><strong>Enable quiet hours</strong><span>Delay routine notifications during the configured hours.</span></div><label class="toggle"><input id="dndEnabled" type="checkbox" checked><span class="slider"></span></label></div>
+  <div class="field-grid" id="quietFields" style="padding:12px 0 16px">
+    <div class="field"><label for="quietStart">Quiet hours begin</label><input id="quietStart" type="time" value="21:00"></div>
+    <div class="field"><label for="quietEnd">Quiet hours end</label><input id="quietEnd" type="time" value="07:00"></div>
+  </div>
+  <div class="row"><div class="row-copy"><strong>Allow urgent alerts during quiet hours</strong><span>Mark critical alerts as exempt from Lesson Notify's own quiet-hour queue.</span></div><label class="toggle"><input id="bypassDnd" type="checkbox" checked><span class="slider"></span></label></div>
+  <div class="note warning">This cannot override the recipient's device-level Do Not Disturb setting, notification permissions, or muted phone. It only controls Lesson Notify's own scheduling rules.</div>
+</section>
+
+<div class="section-head"><div><h2>04 // Offline &amp; Airplane Mode</h2><p>Set the intended behavior when delivery is temporarily unavailable.</p></div></div>
+<section class="card">
+  <div class="tag">Resilience // Connection recovery</div><h3>Offline delivery policy</h3>
+  <div class="row"><div class="row-copy"><strong>Queue unavailable deliveries</strong><span>Keep eligible messages pending for a future delivery attempt.</span></div><label class="toggle"><input id="queueOffline" type="checkbox" checked><span class="slider"></span></label></div>
+  <div class="row"><div class="row-copy"><strong>Retry when service returns</strong><span>Retry pending messages according to the retry schedule above.</span></div><label class="toggle"><input id="retryOnline" type="checkbox" checked><span class="slider"></span></label></div>
+  <div class="row"><div class="row-copy"><strong>Send a catch-up summary</strong><span>Optionally summarize missed routine alerts after a recipient reconnects.</span></div><label class="toggle"><input id="catchUp" type="checkbox"><span class="slider"></span></label></div>
+  <div class="note">Airplane Mode disconnects a device from network services. A website cannot reliably detect every recipient's Airplane Mode state or deliver through it. The backend can queue eligible messages and retry later, subject to the channel provider's capabilities.</div>
+</section>
+
+<div class="section-head"><div><h2>05 // Preview &amp; save</h2><p>Review the reminder generated by your current settings.</p></div></div>
+<section class="card">
+  <div class="tag">Preview // Class reminder</div>
+  <div class="preview" style="margin-top:14px">
+    <div class="preview-icon">♧</div>
+    <div><strong>Upcoming class reminder</strong><p id="previewText">Your next class begins in 15 minutes. Please get ready.</p><p id="previewMeta" style="font-size:10px">Channels: Email, SMS · Africa/Lagos</p></div>
+  </div>
+  <div class="actions"><small id="saveState">Changes are not saved yet.</small><div class="buttons"><button class="btn" id="resetBtn" type="button">Reset defaults</button><button class="btn btn-primary" id="saveBtn" type="button">Save preferences ↗</button></div></div>
+</section>
+<div class="footer">LESSON NOTIFY // SETTINGS CORE // NOTIFICATION CONFIGURATION</div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+const KEY="lessonNotify.notificationPreferences.v1";
+const $=id=>document.getElementById(id);
+const channels=[...document.querySelectorAll('input[name="channel"]')];
+const defaults={
+channels:["email","sms"],beforeMinutes:"15",timezone:"Africa/Lagos",
+retryMinutes:"5",maxRetries:"3",dndEnabled:true,quietStart:"21:00",
+quietEnd:"07:00",bypassDnd:true,queueOffline:true,retryOnline:true,catchUp:false
+};
+function read(){
+const s={channels:channels.filter(x=>x.checked).map(x=>x.value)};
+["beforeMinutes","timezone","retryMinutes","maxRetries","quietStart","quietEnd"].forEach(k=>s[k]=$(k).value);
+["dndEnabled","bypassDnd","queueOffline","retryOnline","catchUp"].forEach(k=>s[k]=$(k).checked);
+return s;
+}
+function apply(s){
+channels.forEach(x=>x.checked=s.channels.includes(x.value));
+["beforeMinutes","timezone","retryMinutes","maxRetries","quietStart","quietEnd"].forEach(k=>{if(s[k]!==undefined)$(k).value=s[k]});
+["dndEnabled","bypassDnd","queueOffline","retryOnline","catchUp"].forEach(k=>$(k).checked=Boolean(s[k]));
+update();
+}
+function update(){
+const s=read(),names={email:"Email",sms:"SMS",whatsapp:"WhatsApp"};
+const chosen=s.channels.map(c=>names[c]);
+$("channelCount").textContent=chosen.length+" selected";
+$("metricChannels").textContent=String(chosen.length).padStart(2,"0");
+$("metricReminder").textContent=s.beforeMinutes==="1440"?"1d":s.beforeMinutes==="60"?"1h":s.beforeMinutes==="120"?"2h":s.beforeMinutes+"m";
+$("metricQuiet").textContent=s.dndEnabled?"ON":"OFF";
+$("channelNote").textContent=chosen.length
+?chosen.join(" + ")+" selected. Actual delivery requires configured providers and valid recipient contact details."
+:"No delivery channels selected. External notifications remain disabled until a channel is chosen.";
+$("quietFields").style.opacity=s.dndEnabled?"1":".45";
+$("quietFields").querySelectorAll("input").forEach(x=>x.disabled=!s.dndEnabled);
+const timing={"60":"1 hour","120":"2 hours","1440":"1 day"};
+$("previewText").textContent="Your next class begins in "+(timing[s.beforeMinutes]||s.beforeMinutes+" minutes")+". Please get ready.";
+$("previewMeta").textContent="Channels: "+(chosen.join(", ")||"None selected")+" · "+s.timezone;
+}
+let toastTimer;
+function toast(message){
+$("toast").textContent=message;$("toast").classList.add("show");
+clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2600);
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(read()));
+$("saveState").textContent="Saved in this browser at "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+".";
+toast("Preferences saved in this browser.");
+}catch(e){toast("Unable to save. Check browser storage settings.");}
+}
+function load(){
+try{
+const raw=localStorage.getItem(KEY);
+if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.channels)){apply({...defaults,...s});$("saveState").textContent="Loaded saved browser preferences.";return;}}
+}catch(e){console.warn("Unable to load saved preferences.",e);}
+apply(defaults);
+}
+channels.forEach(x=>x.addEventListener("change",update));
+document.querySelectorAll("input,select").forEach(x=>x.addEventListener("change",update));
+$("saveBtn").addEventListener("click",save);
+$("resetBtn").addEventListener("click",()=>{apply(defaults);$("saveState").textContent="Defaults restored; save to keep them.";toast("Default preferences restored.");});
+load();
+})();
+</script>
+</body>
+</html>

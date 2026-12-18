@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson Notify | Payment Management</title>
+<style>
+/* Tokens copied from admin.html so this page inherits the same look */
+:root{--bg-main:#060a14;--text-main:#f2f6ff;--text-muted:#91a0b9;--text-alt:#dce7fa;--sidebar-bg:rgba(7,13,26,.96);--header-bg:rgba(7,13,26,.84);--card-bg:rgba(13,23,42,.82);--border-color:rgba(137,164,207,.16);--border-subtle:rgba(137,164,207,.11);--table-th-bg:rgba(255,255,255,.03);--blue:#4b8dff;--blue-soft:rgba(75,141,255,.13);--green:#36d6a2;--green-soft:rgba(54,214,162,.12);--amber:#f59e0b;--red:#ef4444;--cyan:#22d3ee;--input-bg:#0b1424;--shadow:rgba(0,0,0,.3)}
+body.light-mode{--bg-main:#f3f6fc;--text-main:#132038;--text-muted:#64748b;--text-alt:#23324b;--sidebar-bg:rgba(255,255,255,.97);--header-bg:rgba(255,255,255,.92);--card-bg:#fff;--border-color:rgba(35,58,91,.13);--border-subtle:rgba(35,58,91,.08);--table-th-bg:rgba(35,58,91,.04);--input-bg:#f8fafc;--shadow:rgba(24,43,72,.08)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 76% -5%,rgba(45,99,191,.19),transparent 34%),radial-gradient(ellipse at 5% 60%,rgba(27,173,155,.07),transparent 28%),var(--bg-main);color:var(--text-main);min-height:100vh;display:flex;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Sidebar: compact, expands on hover/focus (same behaviour as admin.html) */
+.sidebar{position:fixed;top:0;left:0;width:70px;height:100vh;z-index:300;overflow:hidden;display:flex;flex-direction:column;padding:23px 0 16px;background:linear-gradient(180deg,rgba(8,15,30,.98),rgba(5,10,21,.98));border-right:1px solid rgba(134,163,211,.16);transition:width .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+body.light-mode .sidebar{background:var(--sidebar-bg)}
+.sidebar:hover,.sidebar:focus-within{width:248px;padding:23px 12px 16px;box-shadow:12px 0 38px rgba(0,0,0,.28)}
+.sidebar-brand{display:flex;align-items:center;padding:0 22px;margin-bottom:26px;white-space:nowrap}
+.sidebar:hover .sidebar-brand,.sidebar:focus-within .sidebar-brand{padding:0 13px}
+.sidebar-brand svg{min-width:28px;margin-right:16px;color:#48dfbd}.sidebar-brand span{font-size:18px;font-weight:900;letter-spacing:-.04em;opacity:0;visibility:hidden;transition:opacity .16s}
+.sidebar-menu{list-style:none;display:flex;flex-direction:column;gap:3px;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.sidebar-item{display:flex;align-items:center;padding:10px 13px;margin:0 8px;min-height:42px;border:1px solid transparent;border-radius:12px;color:var(--text-muted);text-decoration:none;white-space:nowrap;overflow:hidden;transition:.2s}
+.sidebar:hover .sidebar-item,.sidebar:focus-within .sidebar-item{margin:0 3px}
+.sidebar-item:hover,.sidebar-item.active{background:linear-gradient(100deg,rgba(62,127,255,.18),rgba(47,212,177,.06));color:var(--text-main);border-color:rgba(79,145,255,.19);box-shadow:inset 3px 0 #4e91ff}
+.sidebar-icon{flex:0 0 21px;margin-right:12px;display:flex}
+.sidebar-label,.nav-group{opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s}
+.sidebar-label{font-size:12px;font-weight:600}
+.nav-group{font-size:10px;font-weight:700;color:var(--text-muted);padding:12px 20px 3px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.sidebar:hover :is(.sidebar-label,.nav-group,.sidebar-brand span),.sidebar:focus-within :is(.sidebar-label,.nav-group,.sidebar-brand span){opacity:1;visibility:visible;transition-delay:.07s}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--border-subtle);padding-top:8px}
+
+.main-wrapper{flex:1;margin-left:70px;min-width:0}
+header{min-height:76px;padding:15px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;position:sticky;top:0;z-index:100;background:var(--header-bg);backdrop-filter:blur(22px);border-bottom:1px solid var(--border-color)}
+.header-title{font-size:13px;font-weight:800;letter-spacing:.015em;white-space:nowrap}
+.live-badge{font-size:9px;border-radius:99px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);padding:5px 9px;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
+.header-tools{flex:1;max-width:330px}
+.global-search{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1px solid var(--border-color);background:rgba(17,29,49,.7);color:#8fa3c2}
+body.light-mode .global-search{background:#ffffffd9}.global-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:12px}
+.user-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-muted)}
+.btn-logout{border-radius:10px;border:1px solid var(--border-color);background:#111d31;color:#ef4444;padding:9px 12px;font-weight:600}
+body.light-mode .btn-logout{background:#fff}
+.icon-btn{position:relative;width:38px;height:38px;border-radius:11px;border:1px solid var(--border-color);background:rgba(17,29,49,.7);font-size:15px}
+body.light-mode .icon-btn{background:#fff}
+.dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px}.dot:empty{display:none}
+
+.dashboard-container{max-width:1640px;margin:0 auto;padding:27px 30px 50px}
+.welcome-banner{border:1px solid rgba(94,143,225,.22);border-radius:22px;padding:26px 28px;background:linear-gradient(112deg,rgba(20,43,78,.94),rgba(12,25,44,.92) 58%,rgba(12,43,48,.75));box-shadow:0 20px 55px rgba(0,0,0,.2);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+body.light-mode .welcome-banner{background:linear-gradient(112deg,#e4efff,#f4f8ff 60%,#e6f8f2);border-color:#cbdcf7}
+.welcome-banner h1{font-size:clamp(24px,2.2vw,32px);letter-spacing:-.05em;margin-bottom:8px}.welcome-banner p{max-width:620px;line-height:1.7;font-size:12px;color:var(--text-muted)}
+.ctl-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ctl{display:flex;flex-direction:column;gap:4px}
+.ctl label,.form-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+.btn-action,.btn-secondary,.btn-danger{border:0;padding:10px 16px;border-radius:11px;font-weight:700;font-size:13px;transition:transform .18s,filter .18s}
+.btn-action{background:var(--blue);color:#fff}.btn-green{background:linear-gradient(135deg,#20b98b,#38d6ad);color:#041b18;box-shadow:0 8px 22px #1bbf8b25}
+.btn-secondary{background:rgba(255,255,255,.05);border:1px solid var(--border-color);color:var(--text-alt)}.btn-danger{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#f87171}
+.btn-action:hover,.btn-secondary:hover,.btn-danger:hover{transform:translateY(-1px);filter:brightness(1.1)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+.btn-sm{padding:6px 10px;font-size:11.5px;border-radius:9px}
+
+.demo-note{margin:16px 0;padding:11px 14px;border-radius:12px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.07);font-size:12px;color:var(--text-alt);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;line-height:1.5}
+.metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.metric-card{position:relative;overflow:hidden;padding:19px 20px;border:1px solid var(--border-color);border-radius:17px;background:linear-gradient(145deg,rgba(17,30,52,.95),rgba(10,18,33,.94));box-shadow:0 12px 30px rgba(0,0,0,.12)}
+body.light-mode .metric-card{background:#fff}
+.metric-card .mi{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--blue-soft)}
+.metric-title{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);font-weight:800}
+.metric-value{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:10px 0 6px}.metric-trend{font-size:11px;color:var(--text-muted)}
+.m-green{border-top:2px solid var(--green)}.m-red{border-top:2px solid var(--red)}.m-amber{border-top:2px solid var(--amber)}.m-blue{border-top:2px solid var(--blue)}
+.progress{height:5px;border-radius:9px;background:rgba(148,163,184,.18);margin-top:9px;overflow:hidden}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#20b98b,#22d3ee)}
+
+.card-section{border:1px solid var(--border-color);border-radius:18px;padding:21px;background:linear-gradient(145deg,rgba(14,25,44,.94),rgba(9,17,31,.96));box-shadow:0 14px 38px rgba(0,0,0,.12)}
+body.light-mode .card-section{background:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 15px;border-radius:11px;border:1px solid var(--border-color);background:transparent;color:var(--text-muted);font-weight:700;font-size:12.5px}
+.tab[aria-selected=true]{background:var(--blue-soft);color:var(--text-main);border-color:rgba(75,141,255,.45)}
+.section-title{font-size:15px;font-weight:750}.section-subtitle{font-size:11px;color:var(--text-muted);margin:4px 0 14px;line-height:1.6}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.toolbar .grow{flex:1;min-width:200px}
+.form-input,.form-select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--border-color);color:var(--text-main);padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
+.form-input:focus,.form-select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.14)}
+[aria-invalid=true]{border-color:var(--red)!important}
+.table-wrap{overflow-x:auto;border-radius:12px}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:820px}
+.data-table th{background:var(--table-th-bg);color:var(--text-muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:11px 12px;white-space:nowrap}
+.data-table td{padding:11px 12px;border-bottom:1px solid var(--border-subtle);color:var(--text-alt);vertical-align:middle}
+.data-table tbody tr:hover td{background:rgba(75,141,255,.05)}
+.th-btn{background:none;border:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;font-weight:800}.th-btn:hover{color:var(--text-main)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sub{display:block;color:var(--text-muted);font-size:11px;margin-top:2px}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:10.5px;font-weight:750;white-space:nowrap;border:1px solid}
+.b-ok{background:var(--green-soft);color:var(--green);border-color:rgba(54,214,162,.3)}.b-warn{background:rgba(245,158,11,.1);color:var(--amber);border-color:rgba(245,158,11,.28)}
+.b-bad{background:rgba(239,68,68,.1);color:#f87171;border-color:rgba(239,68,68,.3)}.b-mute{background:rgba(148,163,184,.1);color:var(--text-muted);border-color:rgba(148,163,184,.25)}.b-info{background:rgba(34,211,238,.1);color:var(--cyan);border-color:rgba(34,211,238,.28)}
+.amt-in{color:var(--green);font-weight:700}.amt-out{color:#60a5fa;font-weight:700}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--text-muted);flex-wrap:wrap}
+.empty{text-align:center;color:var(--text-muted);padding:34px 14px;font-size:13px;line-height:1.7}.empty b{display:block;color:var(--text-main);font-size:15px;margin-bottom:4px}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.rep{border:1px solid var(--border-subtle);border-radius:14px;padding:16px;min-width:0}.rep .data-table{min-width:0}.rep-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:10px}
+.bar{display:inline-block;vertical-align:middle;height:7px;border-radius:5px;background:linear-gradient(90deg,#4b8dff,#22d3ee);margin-left:8px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:13px;margin-bottom:14px}dl.kv dt{color:var(--text-muted)}dl.kv dd{font-weight:650;text-align:right;word-break:break-word}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(3,7,18,.82);backdrop-filter:blur(9px);display:flex;justify-content:center;align-items:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;padding:20px}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-card{width:100%;max-width:540px;max-height:92vh;overflow:auto;background:linear-gradient(145deg,#0b1424,#0a1a24);border:1px solid rgba(75,141,255,.3);border-radius:16px;padding:26px;box-shadow:0 25px 60px rgba(0,0,0,.7);position:relative}
+body.light-mode .modal-card{background:#fff}.modal-card.wide{max-width:860px}
+.modal-title{font-size:19px;font-weight:800;margin-bottom:5px;padding-right:30px}.modal-description{color:var(--text-muted);font-size:12px;line-height:1.5;margin-bottom:18px}
+.modal-close{position:absolute;top:15px;right:16px;background:none;border:0;color:var(--text-muted);font-size:22px;line-height:1}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;flex-wrap:wrap}
+.form-group{margin-bottom:14px}.form-group .form-label{display:block;margin-bottom:6px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#f87171;font-size:11.5px;margin-top:5px;min-height:0}.err:empty{display:none}.hint{color:var(--text-muted);font-size:11px;margin-top:5px}
+.notice{padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:14px;border:1px solid rgba(34,211,238,.28);background:rgba(34,211,238,.07)}
+.notice.warn{border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.07)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:2000;background:#111827;color:#fff;border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--green);padding:12px 15px;border-radius:10px;box-shadow:0 15px 35px rgba(0,0,0,.35);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s;font-size:12.5px;max-width:360px}
+.toast.show{transform:none;opacity:1}.toast.warn{border-left-color:var(--amber)}.toast.bad{border-left-color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media(max-width:1100px){.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}.header-tools{max-width:250px}}
+@media(max-width:760px){
+ body{display:block}.sidebar,.sidebar:hover,.sidebar:focus-within{position:relative;width:100%;height:auto;padding:12px;overflow:visible}
+ .sidebar-brand{padding:3px 8px 10px}.sidebar-brand span,.sidebar-label{opacity:1;visibility:visible}.nav-group{display:none}
+ .sidebar-menu{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;height:auto}.sidebar-foot{margin-top:0;border:0;padding:0;display:contents}.sidebar-item,.sidebar:hover .sidebar-item{margin:0;padding:9px 10px}
+ .main-wrapper{margin-left:0}header{position:relative;flex-wrap:wrap;padding:14px 16px}.header-tools{order:3;max-width:none;flex-basis:100%}
+ .dashboard-container{padding:18px 14px 30px}.welcome-banner{padding:20px}.form-row{grid-template-columns:1fr}.metrics-grid{gap:9px}.metric-value{font-size:21px}.card-section{padding:15px}
+}
+@media(max-width:460px){.metrics-grid{grid-template-columns:1fr}.user-meta #adminName{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+@media (min-width:761px){
+  #sidebar{width:70px;padding:20px 0 0;background:var(--sidebar-bg);backdrop-filter:blur(14px);border-right:1px solid var(--border-color);transition:width .3s cubic-bezier(.4,0,.2,1),box-shadow .3s;box-shadow:none}
+  #sidebar:hover,#sidebar:focus-within{width:250px;padding:20px 0 0;box-shadow:5px 0 25px rgba(0,0,0,.45)}
+  #sidebar .sidebar-brand{padding:0 20px;margin-bottom:20px}
+  #sidebar:hover .sidebar-brand,#sidebar:focus-within .sidebar-brand{padding:0 20px}
+  #sidebar .sidebar-brand svg{margin-right:18px;color:var(--green)}
+  #sidebar .sidebar-brand span{font-size:18px;letter-spacing:normal}
+  #sidebar .sidebar-menu{margin-top:20px;gap:5px}
+  #sidebar .sidebar-item{padding:12px 20px;margin-right:10px;border:0;border-radius:0 20px 20px 0;min-height:0}
+  #sidebar .sidebar-item:hover,#sidebar .sidebar-item.active{background:var(--blue-soft);color:#3b82f6;border-color:transparent;box-shadow:none}
+  #sidebar .sidebar-icon{flex:0 0 24px;height:24px;margin-right:20px}
+  #sidebar .sidebar-label{font-size:14px;font-weight:600}
+  #sidebar .nav-group{padding:12px 20px 3px}
+}
+.mobile-menu-btn{display:none;width:40px;height:40px;flex:none;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--border-color);border-radius:10px;background:rgba(255,255,255,.035);color:var(--text-main);cursor:pointer}
+.mobile-menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
+.sidebar-backdrop{display:none;position:fixed;inset:0;z-index:290;background:rgba(0,0,0,.5);backdrop-filter:blur(2px)}
+body.sidebar-open{overflow:hidden}
+body.sidebar-open .sidebar-backdrop{display:block}
+@media(max-width:760px){
+  .mobile-menu-btn{display:flex}
+  #sidebar,#sidebar:hover,#sidebar:focus-within{position:fixed!important;top:0;left:0;width:min(260px,85vw)!important;height:100vh;padding:20px 0 16px!important;transform:translateX(-100%);z-index:300;box-shadow:none!important;transition:transform .25s cubic-bezier(.4,0,.2,1),box-shadow .25s!important}
+  #sidebar.mobile-open{transform:translateX(0);box-shadow:8px 0 30px rgba(0,0,0,.4)!important}
+  #sidebar .sidebar-brand span,#sidebar .sidebar-label{opacity:1!important;visibility:visible!important}
+  #sidebar .sidebar-menu{display:flex!important;flex-direction:column!important;gap:5px!important;height:100%!important;overflow-y:auto}
+  #sidebar .sidebar-item{margin-right:10px!important;padding:12px 20px!important}
+  .main-wrapper{margin-left:0!important}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+<div class="main-wrapper">
+<header>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="header-title">Admin Command Center <span class="live-badge">Demo data</span></div>
+  <div class="header-tools"><label class="global-search"><span aria-hidden="true">⌕</span><input id="gSearch" type="search" placeholder="Search the current section…" aria-label="Search the current section"></label></div>
+  <div class="user-meta">
+    <button class="icon-btn" id="bell" aria-label="Notifications">🔔<span class="dot" id="bellCount"></span></button>
+    <span id="adminName">Administrator</span>
+    <button class="btn-logout" id="btnLogout">Sign Out</button>
+  </div>
+</header>
+
+<main class="dashboard-container">
+  <section class="welcome-banner">
+    <div>
+      <h1>Payment Management</h1>
+      <p>Manage school fees, teacher salaries and financial transactions in one place. Figures below follow the academic term and pay period you select.</p>
+      <div class="ctl-row">
+        <div class="ctl"><label for="selTerm">Academic year &amp; term</label><select class="form-select" id="selTerm"></select></div>
+        <div class="ctl"><label for="selPeriod">Pay period</label><select class="form-select" id="selPeriod"></select></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn-action btn-green" id="btnRecord">+ Record Payment</button>
+      <button class="btn-action" id="btnPrepare">Prepare Payroll</button>
+      <button class="btn-secondary" id="btnExport">Reports &amp; Export</button>
+    </div>
+  </section>
+
+  <div class="demo-note"><span><b>Demonstration only.</b> Recording a payment here updates this browser's <code>localStorage</code>. No money moves, and nothing is verified by a bank or payment provider.</span><button class="btn-secondary btn-sm" id="btnReset">Reset Demo Data</button></div>
+
+  <section class="metrics-grid" aria-label="Finance overview">
+    <div class="metric-card m-green"><span class="mi" aria-hidden="true">💰</span><div class="metric-title">Student Fees Collected</div><div class="metric-value" id="cCollected">–</div><div class="metric-trend" id="cCollectedSub"></div><div class="progress"><i id="cBar" style="width:0"></i></div></div>
+    <div class="metric-card m-red"><span class="mi" aria-hidden="true">⚠️</span><div class="metric-title">Outstanding Fees</div><div class="metric-value" id="cOutstanding">–</div><div class="metric-trend" id="cOutstandingSub"></div></div>
+    <div class="metric-card m-amber"><span class="mi" aria-hidden="true">⏳</span><div class="metric-title">Teacher Salaries Due</div><div class="metric-value" id="cDue">–</div><div class="metric-trend" id="cDueSub"></div></div>
+    <div class="metric-card m-blue"><span class="mi" aria-hidden="true">✅</span><div class="metric-title">Payroll Completed</div><div class="metric-value" id="cPaid">–</div><div class="metric-trend" id="cPaidSub"></div></div>
+  </section>
+
+  <section class="card-section">
+    <div class="tabs" role="tablist" aria-label="Payment sections">
+      <button class="tab" role="tab" id="tab-s" aria-controls="panel-s" data-tab="s">Student Fees</button>
+      <button class="tab" role="tab" id="tab-p" aria-controls="panel-p" data-tab="p">Teacher Payroll</button>
+      <button class="tab" role="tab" id="tab-t" aria-controls="panel-t" data-tab="t">Transactions</button>
+      <button class="tab" role="tab" id="tab-r" aria-controls="panel-r" data-tab="r">Reports</button>
+    </div>
+
+    <div role="tabpanel" id="panel-s" aria-labelledby="tab-s">
+      <div class="section-title">Student Fee Payments</div><div class="section-subtitle">Outstanding balance = total fees − amount paid. Overpayments are rejected.</div>
+      <div class="toolbar">
+        <div class="ctl grow"><label for="sSearch">Search</label><input class="form-input" id="sSearch" type="search" placeholder="Student name or ID"></div>
+        <div class="ctl"><label for="sClass">Class</label><select class="form-select" id="sClass"></select></div>
+        <div class="ctl"><label for="sTerm">Term</label><select class="form-select" id="sTerm"></select></div>
+        <div class="ctl"><label for="sStatus">Status</label><select class="form-select" id="sStatus"></select></div>
+        <button class="btn-secondary" id="sClear">Clear</button><button class="btn-secondary" id="sCsv">Export CSV</button>
+      </div>
+      <div id="sTable"></div><div class="pager" id="sPager"></div>
+    </div>
+
+    <div role="tabpanel" id="panel-p" aria-labelledby="tab-p" hidden>
+      <div class="section-title">Teacher Salary &amp; Payroll</div><div class="section-subtitle">Net salary = base + allowances − deductions. Recording a salary is a manual entry, not a bank transfer.</div>
+      <div class="toolbar">
+        <div class="ctl grow"><label for="pSearch">Search</label><input class="form-input" id="pSearch" type="search" placeholder="Teacher name or ID"></div>
+        <div class="ctl"><label for="pPeriod">Pay period</label><select class="form-select" id="pPeriod"></select></div>
+        <div class="ctl"><label for="pStatus">Status</label><select class="form-select" id="pStatus"></select></div>
+        <button class="btn-secondary" id="pClear">Clear</button><button class="btn-action" id="pPrepare">Prepare Payroll</button><button class="btn-secondary" id="pCsv">Export CSV</button>
+      </div>
+      <div id="pTable"></div>
+    </div>
+
+    <div role="tabpanel" id="panel-t" aria-labelledby="tab-t" hidden>
+      <div class="section-title">Transactions</div><div class="section-subtitle">▼ Fee = money in from students. ▲ Salary = money out to teachers. All entries are manual demo records.</div>
+      <div class="toolbar">
+        <div class="ctl grow"><label for="tSearch">Search</label><input class="form-input" id="tSearch" type="search" placeholder="Reference, name, ID or notes"></div>
+        <div class="ctl"><label for="tType">Type</label><select class="form-select" id="tType"></select></div>
+        <div class="ctl"><label for="tStatus">Status</label><select class="form-select" id="tStatus"></select></div>
+        <div class="ctl"><label for="tFrom">From</label><input class="form-input" type="date" id="tFrom"></div>
+        <div class="ctl"><label for="tTo">To</label><input class="form-input" type="date" id="tTo"></div>
+        <button class="btn-secondary" id="tClear">Clear</button><button class="btn-secondary" id="tCsv">Export CSV</button>
+      </div>
+      <div id="tTable"></div><div class="pager" id="tPager"></div>
+    </div>
+
+    <div role="tabpanel" id="panel-r" aria-labelledby="tab-r" hidden>
+      <div class="section-title">Financial Reports</div><div class="section-subtitle" id="repSub"></div>
+      <div class="toolbar">
+        <div class="ctl"><label for="rFrom">Transactions from</label><input class="form-input" type="date" id="rFrom"></div>
+        <div class="ctl"><label for="rTo">Transactions to</label><input class="form-input" type="date" id="rTo"></div>
+      </div>
+      <div class="report-grid" id="repGrid"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-overlay" id="modal" aria-hidden="true">
+  <div class="modal-card" id="mCard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="modal-close" id="mClose" aria-label="Close dialog">×</button>
+    <h2 class="modal-title" id="mTitle"></h2><p class="modal-description" id="mDesc"></p>
+    <div id="mBody"></div><div class="modal-actions" id="mActs"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+if (localStorage.getItem('lesson_notify_theme') === 'light') document.body.classList.add('light-mode');
+
+/* ---------- Config & formatting (swap currency here) ---------- */
+const CFG = { currency: 'NGN', locale: 'en-NG', key: 'ln_payments_demo_v1' };
+const money = n => new Intl.NumberFormat(CFG.locale, { style: 'currency', currency: CFG.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n || 0);
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const TERMS = ['2026/27 · First Term', '2025/26 · Third Term'];
+const PERIODS = ['2026-11', '2026-10', '2026-09', '2026-08'];
+const periodLabel = p => new Date(+p.slice(0, 4), +p.slice(5) - 1, 1).toLocaleString('en', { month: 'long', year: 'numeric' });
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const FEE_METHODS = ['Bank transfer', 'Cash', 'Card', 'Other'], SAL_METHODS = ['Bank transfer (manual record)', 'Cash', 'Cheque', 'Other'];
+const FEE_STATUSES = ['Paid in Full', 'Partially Paid', 'Unpaid', 'Overdue'], PAY_STATUSES = ['Draft', 'Pending Approval', 'Processing', 'Paid', 'Failed'];
+
+/* ---------- Seed data (fictional) ---------- */
+function seed() {
+  const stu = [
+    ['S001', 'Adaeze Okafor', 'JSS 1', 0, 180000, '2026-10-10', [['2026-09-08', 180000, 'Bank transfer']]],
+    ['S002', 'Tunde Bello', 'JSS 1', 0, 180000, '2026-10-10', [['2026-09-15', 100000, 'Cash']]],
+    ['S003', 'Chiamaka Eze', 'JSS 2', 0, 195000, '2026-10-10', [['2026-09-05', 100000, 'Card'], ['2026-10-02', 95000, 'Bank transfer']]],
+    ['S004', 'Ibrahim Musa', 'JSS 2', 0, 195000, '2026-11-15', []],
+    ['S005', 'Zainab Yusuf', 'JSS 3', 0, 210000, '2026-11-15', [['2026-10-06', 120000, 'Bank transfer']]],
+    ['S006', 'Emeka Nwosu', 'JSS 3', 0, 210000, '2026-10-10', []],
+    ['S007', 'Funke Adeyemi', 'SS 1', 0, 240000, '2026-10-10', [['2026-09-12', 240000, 'Card']]],
+    ['S008', 'Sadiq Lawal', 'SS 1', 0, 240000, '2026-11-15', [['2026-09-20', 150000, 'Bank transfer']]],
+    ['S009', 'Ngozi Obi', 'SS 2', 0, 255000, '2026-10-10', [['2026-09-18', 200000, 'Cash']]],
+    ['S010', 'David Akpan', 'SS 2', 0, 255000, '2026-10-10', [['2026-09-10', 255000, 'Bank transfer']]],
+    ['S011', 'Halima Danjuma', 'JSS 1', 0, 180000, '2026-11-15', []],
+    ['S012', 'Kelechi Onu', 'SS 1', 0, 240000, '2026-11-15', [['2026-10-12', 80000, 'Cash']]],
+    ['S013', 'Ifeoma Chukwu', 'JSS 3', 1, 200000, '2026-04-15', [['2026-03-20', 200000, 'Bank transfer']]],
+    ['S014', 'Yakubu Garba', 'SS 1', 1, 230000, '2026-04-15', [['2026-03-25', 200000, 'Bank transfer']]]
+  ];
+  const students = [], tx = []; let n = 0;
+  stu.forEach(([id, name, cls, t, total, due, pays]) => {
+    students.push({ id, name, cls, term: TERMS[t], total, due });
+    pays.forEach(([date, amount, method]) => tx.push({ id: 'FEE-' + String(++n).padStart(4, '0'), date, type: 'fee', pid: id, name, amount, method, status: 'Recorded', notes: 'Demo record', term: TERMS[t] }));
+  });
+  const teachers = [
+    ['T001', 'Mrs Folake Adebayo', 'Mathematics', 280000, 40000, 25000], ['T002', 'Mr Chinedu Okeke', 'English', 260000, 30000, 22000],
+    ['T003', 'Ms Amina Sani', 'Physics', 300000, 45000, 28000], ['T004', 'Mr Segun Balogun', 'Chemistry', 270000, 35000, 20000],
+    ['T005', 'Mrs Grace Ekong', 'Biology', 255000, 25000, 18000], ['T006', 'Mr Tobi Alade', 'ICT', 0, 0, 0]
+  ].map(([id, name, dept, base, allow, ded]) => ({ id, name, dept, base, allow, ded }));
+  const payroll = [];
+  const plan = { '2026-08': ['Paid', 'Paid', 'Paid', 'Paid', 'Paid'], '2026-09': ['Paid', 'Paid', 'Failed', 'Paid', 'Processing'], '2026-10': ['Pending Approval', 'Draft'] };
+  Object.entries(plan).forEach(([period, sts]) => sts.forEach((status, i) => {
+    const t = teachers[i], e = { id: `PR-${period}-${t.id}`, tid: t.id, tname: t.name, dept: t.dept, period, base: t.base, allow: t.allow, ded: t.ded, net: calcNet(t.base, t.allow, t.ded), status, ref: '', method: '', paidDate: '', notes: '' };
+    if (status === 'Paid') {
+      Object.assign(e, { ref: `SAL-${period.replace('-', '')}-${t.id}`, method: 'Bank transfer (manual record)', paidDate: period + '-28', notes: 'Demo record' });
+      tx.push({ id: e.ref, date: e.paidDate, type: 'salary', pid: t.id, name: t.name, amount: e.net, method: e.method, status: 'Recorded', notes: 'Demo record', period });
+    }
+    payroll.push(e);
+  }));
+  return { students, teachers, payroll, tx };
+}
+
+/* ---------- Central financial logic (replace with API calls later) ---------- */
+function calcNet(b, a, d) { return r2((+b || 0) + (+a || 0) - (+d || 0)); }
+const paidOf = s => r2(S.tx.filter(t => t.type === 'fee' && t.pid === s.id && t.term === s.term).reduce((a, t) => a + t.amount, 0));
+function studentRow(s) {
+  const paid = paidOf(s), bal = r2(s.total - paid);
+  const status = bal <= 0 ? 'Paid in Full' : s.due < TODAY ? 'Overdue' : paid > 0 ? 'Partially Paid' : 'Unpaid';
+  const dates = S.tx.filter(t => t.type === 'fee' && t.pid === s.id && t.term === s.term).map(t => t.date).sort();
+  return { ...s, paid, bal, status, last: dates.length ? dates[dates.length - 1] : '' };
+}
+const studentRows = () => S.students.map(studentRow);
+function teacherIssues(t) {
+  const i = [];
+  if (!(t.base > 0)) i.push('Base salary missing');
+  if (t.allow < 0 || t.ded < 0) i.push('Negative allowance/deduction');
+  if (calcNet(t.base, t.allow, t.ded) < 0) i.push('Net pay would be negative');
+  return i;
+}
+function isoOk(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d)); }
+function refOk(ref, errs) {
+  if (!/^[A-Za-z0-9._\/-]{3,40}$/.test(ref)) errs.ref = 'Use 3–40 letters, digits or . _ / - characters.';
+  else if (S.tx.some(t => t.id.toLowerCase() === ref.toLowerCase())) errs.ref = 'This reference already exists. Use a unique reference.';
+}
+function validateFee(d) {
+  const e = {}, s = S.students.map(studentRow).find(x => x.id === d.sid);
+  if (!s) { e.student = 'Select a student.'; return e; }
+  const a = Number(d.amount);
+  if (d.amount === '' || !isFinite(a) || a <= 0) e.amount = 'Enter an amount greater than zero.';
+  else if (Math.round(a * 100) !== a * 100 && Math.abs(Math.round(a * 100) - a * 100) > 1e-6) e.amount = 'Use at most 2 decimal places.';
+  else if (a > s.bal) e.amount = `Amount exceeds the outstanding balance of ${money(s.bal)}. Overpayments are not allowed in this prototype.`;
+  if (!FEE_METHODS.includes(d.method)) e.method = 'Choose a payment method.';
+  if (!isoOk(d.date)) e.date = 'Choose a valid date.'; else if (d.date > TODAY) e.date = 'Payment date cannot be in the future.';
+  refOk(d.ref, e); if ((d.notes || '').length > 200) e.notes = 'Notes are limited to 200 characters.';
+  return e;
+}
+function recordFee(d) {
+  const e = validateFee(d); if (Object.keys(e).length) return { ok: false, errors: e };
+  const s = S.students.find(x => x.id === d.sid);
+  S.tx.push({ id: d.ref, date: d.date, type: 'fee', pid: s.id, name: s.name, amount: r2(Number(d.amount)), method: d.method, status: 'Recorded', notes: d.notes || '', term: s.term });
+  save(); return { ok: true };
+}
+function validateSalary(d) {
+  const e = {}, p = S.payroll.find(x => x.id === d.pid);
+  if (!p) e.method = 'Payroll entry not found.'; else if (p.status === 'Paid') e.method = 'This salary is already recorded as paid.';
+  else if (p.status === 'Draft') e.method = 'Submit this entry for approval before recording payment.';
+  else if (!(p.net >= 0)) e.method = 'Net pay is invalid.';
+  if (!SAL_METHODS.includes(d.method)) e.method = 'Choose a payment method.';
+  if (!isoOk(d.date)) e.date = 'Choose a valid date.'; else if (d.date > TODAY) e.date = 'Payment date cannot be in the future.';
+  refOk(d.ref, e); if ((d.notes || '').length > 200) e.notes = 'Notes are limited to 200 characters.';
+  return e;
+}
+function recordSalary(d) {
+  const e = validateSalary(d); if (Object.keys(e).length) return { ok: false, errors: e };
+  const p = S.payroll.find(x => x.id === d.pid);
+  Object.assign(p, { status: 'Paid', ref: d.ref, method: d.method, paidDate: d.date, notes: d.notes || '' });
+  S.tx.push({ id: d.ref, date: d.date, type: 'salary', pid: p.tid, name: p.tname, amount: p.net, method: d.method, status: 'Recorded', notes: d.notes || '', period: p.period });
+  save(); return { ok: true };
+}
+function createPayroll(period, status) {
+  let created = 0, skipped = 0;
+  S.teachers.forEach(t => {
+    if (S.payroll.some(p => p.tid === t.id && p.period === period) || teacherIssues(t).length) { skipped++; return; }
+    S.payroll.push({ id: `PR-${period}-${t.id}`, tid: t.id, tname: t.name, dept: t.dept, period, base: t.base, allow: t.allow, ded: t.ded, net: calcNet(t.base, t.allow, t.ded), status, ref: '', method: '', paidDate: '', notes: '' });
+    created++;
+  });
+  save(); return { created, skipped };
+}
+
+/* ---------- State & persistence ---------- */
+let S;
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(CFG.key)); if (d && ['students', 'teachers', 'payroll', 'tx'].every(k => Array.isArray(d[k]))) return d; } catch (e) { /* fall through */ }
+  return null;
+}
+function save() { try { localStorage.setItem(CFG.key, JSON.stringify(S)); } catch (e) { toast('Could not save to localStorage (storage full or blocked).', 'bad'); } }
+S = load() || (S = seed(), save(), S);
+const UI = { term: TERMS[0], period: '2026-10', tab: 's', page: { s: 1, t: 1 }, sort: { s: { k: 'name', d: 1 }, p: { k: 'period', d: -1 }, t: { k: 'date', d: -1 } } };
+const F = { s: { q: '', cls: '', term: TERMS[0], st: '' }, p: { q: '', period: '2026-10', st: '' }, t: { q: '', type: '', st: '', from: '', to: '' } };
+
+/* ---------- DOM helpers (text only, never raw HTML from data) ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag); let val;
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'value') val = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(x => e.append(x instanceof Node ? x : document.createTextNode(x ?? '')));
+  if (val !== undefined) e.value = val; return e;
+}
+const BADGE = { 'Paid in Full': 'ok', Paid: 'ok', Recorded: 'ok', 'Partially Paid': 'warn', 'Pending Approval': 'warn', Processing: 'warn', Unpaid: 'mute', Draft: 'mute', Overdue: 'bad', Failed: 'bad' };
+const badge = t => el('span', { class: 'badge b-' + (BADGE[t] || 'mute') }, t);
+const typeBadge = t => el('span', { class: 'badge b-' + (t === 'fee' ? 'ok' : 'info') }, t === 'fee' ? '▼ Fee in' : '▲ Salary out');
+function sel(opts, value) { return el('select', { class: 'form-select', value }, opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return el('option', { value: v }, l); })); }
+function fill(s, opts, value) { s.replaceChildren(...opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return el('option', { value: v }, l); })); s.value = value; }
+let uid = 0;
+function field(label, ctrl, hint) {
+  const id = 'f' + (++uid); ctrl.id = id; ctrl.setAttribute('aria-describedby', id + 'e');
+  return el('div', { class: 'form-group' }, el('label', { class: 'form-label', for: id }, label), ctrl, hint ? el('div', { class: 'hint' }, hint) : '', el('div', { class: 'err', id: id + 'e', role: 'alert' }));
+}
+function setErr(ctrl, msg) { $(ctrl.id + 'e').textContent = msg || ''; ctrl.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+const dl = pairs => el('dl', { class: 'kv' }, pairs.map(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+function toast(msg, kind = '') { const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + kind; clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3200); }
+function emptyState(title, msg, btn) { return el('div', { class: 'empty' }, el('b', {}, title), msg, btn ? el('div', { style: 'margin-top:12px' }, btn) : ''); }
+
+function table(cols, rows, sortState, onSort) {
+  const tr = el('tr');
+  cols.forEach(c => {
+    const th = el('th', { scope: 'col', class: c.num ? 'num' : '' });
+    if (c.sort) { const on = sortState && sortState.k === c.sort; th.append(el('button', { class: 'th-btn', type: 'button', onclick: () => onSort(c.sort) }, c.label + (on ? (sortState.d > 0 ? ' ▲' : ' ▼') : ''))); th.setAttribute('aria-sort', on ? (sortState.d > 0 ? 'ascending' : 'descending') : 'none'); }
+    else th.textContent = c.label;
+    tr.append(th);
+  });
+  const tb = el('tbody');
+  rows.forEach(r => tb.append(el('tr', {}, cols.map(c => el('td', { class: c.num ? 'num' : '' }, c.cell(r))))));
+  return el('div', { class: 'table-wrap' }, el('table', { class: 'data-table' }, el('thead', {}, tr), tb));
+}
+function sortRows(rows, st) { return rows.slice().sort((a, b) => { const x = a[st.k], y = b[st.k]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x ?? '').localeCompare(String(y ?? ''))) * st.d || String(a.id).localeCompare(String(b.id)); }); }
+function toggleSort(tbl, k, render) { const s = UI.sort[tbl]; if (s.k === k) s.d *= -1; else { s.k = k; s.d = 1; } UI.page[tbl] = 1; render(); }
+function pager(host, total, page, size, go) {
+  const n = Math.max(1, Math.ceil(total / size)), a = total ? (page - 1) * size + 1 : 0, b = Math.min(total, page * size);
+  host.replaceChildren(el('span', {}, `Showing ${a}–${b} of ${total}`), el('div', { class: 'btns' },
+    el('button', { class: 'btn-secondary btn-sm', disabled: page <= 1, onclick: () => go(page - 1) }, '← Prev'), el('span', { style: 'align-self:center' }, `Page ${page} of ${n}`),
+    el('button', { class: 'btn-secondary btn-sm', disabled: page >= n, onclick: () => go(page + 1) }, 'Next →')));
+}
+
+/* ---------- Modal ---------- */
+let lastFocus = null;
+function openModal({ title, desc = '', body, actions = [], wide = false }) {
+  lastFocus = document.activeElement; $('mTitle').textContent = title; $('mDesc').textContent = desc; $('mBody').replaceChildren(body); $('mCard').classList.toggle('wide', wide);
+  $('mActs').replaceChildren(...actions.map(a => { const b = el('button', { type: 'button', class: a.cls || 'btn-secondary' }, a.label);
+    b.addEventListener('click', () => { const r = a.fn ? a.fn() : null; if (r === false) return; if (typeof r === 'function') { b.disabled = true; b.textContent = 'Processing…'; setTimeout(() => { r(); closeModal(); }, 450); } else closeModal(); }); return b; }));
+  $('modal').classList.add('open'); $('modal').setAttribute('aria-hidden', 'false');
+  setTimeout(() => ($('mBody').querySelector('input,select,textarea,button') || $('mClose')).focus(), 30);
+}
+function closeModal() { $('modal').classList.remove('open'); $('modal').setAttribute('aria-hidden', 'true'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('mClose').onclick = closeModal; $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modal').classList.contains('open')) closeModal(); });
+const CANCEL = { label: 'Cancel' };
+function confirmBox(title, msg, okLabel, onOk, danger) { openModal({ title, desc: msg, body: el('div'), actions: [CANCEL, { label: okLabel, cls: danger ? 'btn-danger' : 'btn-action', fn: () => () => onOk() }] }); }
+
+/* ---------- CSV ---------- */
+function csvCell(v) { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCSV(name, head, rows) {
+  if (!rows.length) { toast('Nothing to export for the current filters.', 'warn'); return; }
+  const text = '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), download: `${name}-${TODAY}.csv` });
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(`Exported ${rows.length} row${rows.length === 1 ? '' : 's'} to ${name}.csv`);
+}
+
+/* ---------- Filtered data sets (shared by tables, exports) ---------- */
+function stuFiltered() {
+  const f = F.s, q = f.q.trim().toLowerCase();
+  return sortRows(studentRows().filter(s => (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) && (!f.cls || s.cls === f.cls) && (!f.term || s.term === f.term) && (!f.st || s.status === f.st)), UI.sort.s);
+}
+function payFiltered() {
+  const f = F.p, q = f.q.trim().toLowerCase();
+  return sortRows(S.payroll.filter(p => (!q || p.tname.toLowerCase().includes(q) || p.tid.toLowerCase().includes(q)) && (!f.period || p.period === f.period) && (!f.st || p.status === f.st)), UI.sort.p);
+}
+function txFiltered(f = F.t) {
+  const q = (f.q || '').trim().toLowerCase();
+  return sortRows(S.tx.filter(t => (!q || [t.id, t.name, t.pid, t.notes].join(' ').toLowerCase().includes(q)) && (!f.type || t.type === f.type) && (!f.st || t.status === f.st) && (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to)), UI.sort.t);
+}
+
+/* ---------- Renderers ---------- */
+function renderCards() {
+  const st = studentRows().filter(s => s.term === UI.term), exp = st.reduce((a, s) => a + s.total, 0), got = r2(st.reduce((a, s) => a + s.paid, 0));
+  const owing = st.filter(s => s.bal > 0), out = r2(owing.reduce((a, s) => a + s.bal, 0)), pct = exp ? Math.round(got / exp * 100) : 0;
+  const pp = S.payroll.filter(p => p.period === UI.period), due = pp.filter(p => p.status !== 'Paid'), paid = pp.filter(p => p.status === 'Paid');
+  $('cCollected').textContent = money(got); $('cCollectedSub').textContent = `${pct}% of ${money(exp)} expected`; $('cBar').style.width = pct + '%';
+  $('cOutstanding').textContent = money(out); $('cOutstandingSub').textContent = `${owing.length} student${owing.length === 1 ? '' : 's'} with balances`;
+  $('cDue').textContent = money(r2(due.reduce((a, p) => a + p.net, 0))); $('cDueSub').textContent = `${due.length} teacher${due.length === 1 ? '' : 's'} awaiting payment · ${periodLabel(UI.period)}`;
+  $('cPaid').textContent = money(r2(paid.reduce((a, p) => a + p.net, 0))); $('cPaidSub').textContent = `${paid.length} salary payment${paid.length === 1 ? '' : 's'} completed · ${periodLabel(UI.period)}`;
+  $('bellCount').textContent = notifications().reduce((a, n) => a + n.count, 0) || '';
+}
+function renderStudents() {
+  const rows = stuFiltered(), size = 8, pages = Math.max(1, Math.ceil(rows.length / size)); UI.page.s = Math.min(UI.page.s, pages);
+  const slice = rows.slice((UI.page.s - 1) * size, UI.page.s * size);
+  const clear = el('button', { class: 'btn-secondary', onclick: () => $('sClear').click() }, 'Clear filters');
+  $('sTable').replaceChildren(rows.length ? table([
+    { label: 'Student', sort: 'name', cell: r => r.name }, { label: 'ID', sort: 'id', cell: r => r.id }, { label: 'Class', sort: 'cls', cell: r => r.cls }, { label: 'Term', cell: r => r.term },
+    { label: 'Total fees', num: 1, sort: 'total', cell: r => money(r.total) }, { label: 'Paid', num: 1, sort: 'paid', cell: r => money(r.paid) }, { label: 'Balance', num: 1, sort: 'bal', cell: r => money(r.bal) },
+    { label: 'Status', cell: r => badge(r.status) }, { label: 'Last payment', sort: 'last', cell: r => fmtDate(r.last) },
+    { label: 'Actions', cell: r => el('div', { class: 'row-actions' }, el('button', { class: 'btn-secondary btn-sm', onclick: () => studentDetails(r.id) }, 'Details'),
+      el('button', { class: 'btn-action btn-sm', disabled: r.bal <= 0, title: r.bal <= 0 ? 'Fees fully paid' : '', onclick: () => payModal(r.id) }, 'Record Payment')) }
+  ], slice, UI.sort.s, k => toggleSort('s', k, renderStudents)) : emptyState('No students match', 'Try a different search or clear the filters.', clear));
+  pager($('sPager'), rows.length, UI.page.s, size, p => { UI.page.s = p; renderStudents(); });
+}
+function renderPayroll() {
+  const rows = payFiltered(), clear = el('button', { class: 'btn-secondary', onclick: () => $('pClear').click() }, 'Clear filters');
+  $('pTable').replaceChildren(rows.length ? table([
+    { label: 'Teacher', sort: 'tname', cell: r => r.tname }, { label: 'ID', sort: 'tid', cell: r => r.tid }, { label: 'Department', cell: r => r.dept },
+    { label: 'Base', num: 1, sort: 'base', cell: r => money(r.base) }, { label: 'Allowances', num: 1, cell: r => money(r.allow) }, { label: 'Deductions', num: 1, cell: r => money(r.ded) }, { label: 'Net salary', num: 1, sort: 'net', cell: r => money(r.net) },
+    { label: 'Pay period', sort: 'period', cell: r => periodLabel(r.period) }, { label: 'Status', cell: r => el('span', {}, badge(r.status), r.status === 'Paid' ? el('span', { class: 'sub' }, 'Manual record') : '') },
+    { label: 'Actions', cell: r => el('div', { class: 'row-actions' }, el('button', { class: 'btn-secondary btn-sm', onclick: () => teacherDetails(r.tid) }, 'Details'),
+      r.status === 'Draft' || r.status === 'Pending Approval' ? el('button', { class: 'btn-secondary btn-sm', onclick: () => advance(r.id) }, r.status === 'Draft' ? 'Submit' : 'Approve') : '',
+      ['Pending Approval', 'Processing', 'Failed'].includes(r.status) ? el('button', { class: 'btn-action btn-sm', onclick: () => salaryModal(r.id) }, 'Record Payment') : '',
+      r.status === 'Processing' ? el('button', { class: 'btn-danger btn-sm', onclick: () => confirmBox('Mark payroll as failed?', `${r.tname} · ${periodLabel(r.period)}. You can record a payment again afterwards.`, 'Mark failed', () => setStatus(r.id, 'Failed'), true) }, 'Mark failed') : '') }
+  ], rows, UI.sort.p, k => toggleSort('p', k, renderPayroll)) : emptyState('No payroll entries', 'Nothing matches these filters. Prepare payroll for the period to create entries.', el('button', { class: 'btn-action', onclick: prepareModal }, 'Prepare Payroll')));
+}
+function renderTx() {
+  const rows = txFiltered(), size = 10, pages = Math.max(1, Math.ceil(rows.length / size)); UI.page.t = Math.min(UI.page.t, pages);
+  $('tTable').replaceChildren(rows.length ? table([
+    { label: 'Reference', sort: 'id', cell: r => r.id }, { label: 'Date', sort: 'date', cell: r => fmtDate(r.date) }, { label: 'Type', sort: 'type', cell: r => typeBadge(r.type) },
+    { label: 'Payer / recipient', sort: 'name', cell: r => el('span', {}, r.name, el('span', { class: 'sub' }, r.pid)) },
+    { label: 'Amount', num: 1, sort: 'amount', cell: r => el('span', { class: r.type === 'fee' ? 'amt-in' : 'amt-out' }, (r.type === 'fee' ? '+ ' : '− ') + money(r.amount)) },
+    { label: 'Method', cell: r => r.method }, { label: 'Status', cell: r => el('span', {}, badge(r.status), el('span', { class: 'sub' }, 'Manual – unverified')) }, { label: 'Notes', cell: r => r.notes || '—' },
+    { label: 'Actions', cell: r => el('button', { class: 'btn-secondary btn-sm', onclick: () => txDetails(r.id) }, 'View') }
+  ], rows.slice((UI.page.t - 1) * size, UI.page.t * size), UI.sort.t, k => toggleSort('t', k, renderTx)) : emptyState('No transactions found', 'Adjust the search, dates or filters.', el('button', { class: 'btn-secondary', onclick: () => $('tClear').click() }, 'Clear filters')));
+  pager($('tPager'), rows.length, UI.page.t, size, p => { UI.page.t = p; renderTx(); });
+}
+function reports() {
+  const st = studentRows().filter(s => s.term === UI.term), tx = txFiltered({ from: $('rFrom').value, to: $('rTo').value });
+  const stuList = s => [s.id, s.name, s.cls, s.total, s.paid, s.bal, s.due];
+  const stuHead = ['ID', 'Student', 'Class', 'Total fees', 'Paid', 'Balance', 'Due date'], stuFmt = [, , , money, money, money, fmtDate];
+  const byTerm = TERMS.map(t => { const x = studentRows().filter(s => s.term === t); return [t, r2(x.reduce((a, s) => a + s.total, 0)), r2(x.reduce((a, s) => a + s.paid, 0))]; });
+  const cls = [...new Set(st.map(s => s.cls))].sort().map(c => { const x = st.filter(s => s.cls === c && s.bal > 0); return [c, x.length, r2(x.reduce((a, s) => a + s.bal, 0))]; });
+  const per = PERIODS.map(p => { const x = S.payroll.filter(e => e.period === p); return [periodLabel(p), x.length, r2(x.reduce((a, e) => a + e.net, 0)), r2(x.filter(e => e.status === 'Paid').reduce((a, e) => a + e.net, 0))]; });
+  return [
+    { k: 'fees-by-term', title: 'Student fees collected by term', head: ['Term', 'Expected', 'Collected'], rows: byTerm, fmt: [, money, money], bar: 2 },
+    { k: 'outstanding-by-class', title: `Outstanding balances by class · ${UI.term}`, head: ['Class', 'Students owing', 'Outstanding'], rows: cls, fmt: [, , money], bar: 2 },
+    { k: 'not-paid', title: 'Students who have not paid', head: stuHead, rows: st.filter(s => s.paid === 0).map(stuList), fmt: stuFmt },
+    { k: 'partial-payments', title: 'Students with partial payments', head: stuHead, rows: st.filter(s => s.paid > 0 && s.bal > 0).map(stuList), fmt: stuFmt },
+    { k: 'overdue-balances', title: 'Overdue fee balances', head: stuHead, rows: st.filter(s => s.status === 'Overdue').map(stuList), fmt: stuFmt },
+    { k: 'payroll-monthly', title: 'Monthly teacher payroll totals', head: ['Period', 'Entries', 'Total net payroll', 'Paid'], rows: per, fmt: [, , money, money], bar: 2 },
+    { k: 'paid-vs-pending', title: 'Paid vs pending salaries', head: ['Period', 'Paid', 'Pending'], rows: per.map(p => [p[0], p[3], r2(p[2] - p[3])]), fmt: [, money, money], bar: 1 },
+    { k: 'transactions', title: 'Transaction history for selected dates', head: ['Reference', 'Date', 'Type', 'Name', 'ID', 'Amount', 'Method', 'Status'], rows: tx.map(t => [t.id, t.date, t.type === 'fee' ? 'Fee (in)' : 'Salary (out)', t.name, t.pid, t.amount, t.method, t.status + ' (manual)']), fmt: [, fmtDate, , , , money] }
+  ];
+}
+function renderReports() {
+  $('repSub').textContent = `Student reports use the selected term (${UI.term}). Exports contain exactly the rows shown.`;
+  $('repGrid').replaceChildren(...reports().map(r => {
+    const max = r.bar != null ? Math.max(1, ...r.rows.map(x => x[r.bar])) : 0;
+    const body = r.rows.length ? el('div', { class: 'table-wrap' }, el('table', { class: 'data-table' }, el('thead', {}, el('tr', {}, r.head.map(h => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, r.rows.map(row => el('tr', {}, row.map((c, i) => el('td', { class: typeof c === 'number' ? 'num' : '' }, (r.fmt[i] || String)(c), i === r.bar ? el('span', { class: 'bar', style: `width:${Math.round(c / max * 60)}px` }) : ''))))))) : emptyState('Nothing to report', 'No records match this report.');
+    return el('div', { class: 'rep' }, el('div', { class: 'rep-head' }, el('div', { class: 'section-title', style: 'font-size:13px' }, r.title), el('button', { class: 'btn-secondary btn-sm', onclick: () => exportCSV(r.k, r.head, r.rows) }, 'CSV')), body);
+  }));
+}
+function renderAll() { renderCards(); renderStudents(); renderPayroll(); renderTx(); renderReports(); }
+
+/* ---------- Detail views ---------- */
+function studentDetails(id) {
+  const s = studentRows().find(x => x.id === id), h = sortRows(S.tx.filter(t => t.type === 'fee' && t.pid === id && t.term === s.term), { k: 'date', d: -1 });
+  const body = el('div', {}, dl([['Student', `${s.name} · ${s.id}`], ['Class / term', `${s.cls} · ${s.term}`], ['Total fees', money(s.total)], ['Amount paid', money(s.paid)], ['Outstanding', money(s.bal)], ['Due date', fmtDate(s.due)], ['Status', badge(s.status)]]),
+    el('div', { class: 'section-title', style: 'font-size:13px;margin-bottom:8px' }, 'Payment history'),
+    h.length ? table([{ label: 'Reference', cell: r => r.id }, { label: 'Date', cell: r => fmtDate(r.date) }, { label: 'Amount', num: 1, cell: r => money(r.amount) }, { label: 'Method', cell: r => r.method }], h) : emptyState('No payments yet', 'This student has not made any payment this term.'));
+  openModal({ title: 'Student payment details', body, wide: true, actions: [{ label: 'Close' }].concat(s.bal > 0 ? [{ label: 'Record Payment', cls: 'btn-action', fn: () => { setTimeout(() => payModal(id), 0); } }] : []) });
+}
+function teacherDetails(tid) {
+  const t = S.teachers.find(x => x.id === tid), h = sortRows(S.payroll.filter(p => p.tid === tid), { k: 'period', d: -1 });
+  const body = el('div', {}, dl([['Teacher', `${t.name} · ${t.id}`], ['Department', t.dept], ['Base salary', money(t.base)], ['Allowances', '+ ' + money(t.allow)], ['Deductions', '− ' + money(t.ded)], ['Net salary', money(calcNet(t.base, t.allow, t.ded))]]),
+    el('div', { class: 'section-title', style: 'font-size:13px;margin-bottom:8px' }, 'Payroll history'),
+    h.length ? table([{ label: 'Period', cell: r => periodLabel(r.period) }, { label: 'Net', num: 1, cell: r => money(r.net) }, { label: 'Status', cell: r => badge(r.status) }, { label: 'Reference', cell: r => r.ref || '—' }, { label: 'Paid on', cell: r => fmtDate(r.paidDate) }], h) : emptyState('No payroll entries', 'Nothing has been prepared for this teacher yet.'));
+  openModal({ title: 'Teacher salary details', body, wide: true, actions: [{ label: 'Close' }] });
+}
+function txDetails(id) {
+  const t = S.tx.find(x => x.id === id);
+  openModal({ title: 'Transaction details', desc: 'Manual demo record. Not confirmed by any bank or payment provider.', body: dl([['Reference', t.id], ['Date', fmtDate(t.date)], ['Direction', t.type === 'fee' ? '▼ Incoming school-fee payment' : '▲ Outgoing salary payment'], [t.type === 'fee' ? 'Payer' : 'Recipient', `${t.name} (${t.pid})`], [t.type === 'fee' ? 'Term' : 'Pay period', t.type === 'fee' ? t.term : periodLabel(t.period)], ['Amount', money(t.amount)], ['Method', t.method], ['Status', t.status + ' (manual, unverified)'], ['Notes', t.notes || '—']]), actions: [{ label: 'Close' }] });
+}
+
+/* ---------- Workflows ---------- */
+function genRef(prefix) { let r; do r = prefix + '-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 90 + 10); while (S.tx.some(t => t.id === r)); return r; }
+function commonFields(methods, prefix) {
+  const method = sel(methods, methods[0]), date = el('input', { class: 'form-input', type: 'date', value: TODAY, max: TODAY }), ref = el('input', { class: 'form-input', type: 'text', value: genRef(prefix), maxlength: 40 }), notes = el('textarea', { rows: 2, maxlength: 200, placeholder: 'Optional' });
+  return { method, date, ref, notes, nodes: [field('Payment method', method), field('Payment date', date), field('Transaction / reference number', ref), field('Notes (optional)', notes)] };
+}
+function showErrors(map, e, first) { let bad = false; for (const [k, c] of Object.entries(map)) { setErr(c, e[k]); if (e[k] && !bad) { bad = true; c.focus(); } } return bad; }
+
+function payModal(sid) {
+  const open = studentRows().filter(s => s.bal > 0);
+  if (!open.length) { toast('No students have an outstanding balance.', 'warn'); return; }
+  const stSel = sel(open.map(s => [s.id, `${s.name} (${s.id}) · ${s.term}`]), open.some(s => s.id === sid) ? sid : open[0].id);
+  const info = el('div'), amount = el('input', { class: 'form-input', type: 'number', step: '0.01', min: '0', inputmode: 'decimal', placeholder: '0.00' }), c = commonFields(FEE_METHODS, 'FEE');
+  const cur = () => open.find(s => s.id === stSel.value);
+  const upd = () => { const s = cur(); info.replaceChildren(dl([['Total fees', money(s.total)], ['Previously paid', money(s.paid)], ['Outstanding balance', money(s.bal)]])); };
+  stSel.addEventListener('change', upd); upd();
+  const full = el('button', { type: 'button', class: 'btn-secondary btn-sm', onclick: () => { amount.value = cur().bal; } }, 'Pay full balance');
+  const f1 = field('Student', stSel), f2 = field('Amount being paid', amount, 'Cannot exceed the outstanding balance.');
+  const map = { student: stSel, amount, method: c.method, date: c.date, ref: c.ref, notes: c.notes };
+  openModal({ title: 'Record student payment', desc: 'Demonstration action: this saves a record in your browser only.', body: el('div', {}, f1, info, f2, full, el('div', { style: 'height:12px' }), ...c.nodes),
+    actions: [CANCEL, { label: 'Record payment (demo)', cls: 'btn-action', fn: () => {
+      const d = { sid: stSel.value, amount: amount.value, method: c.method.value, date: c.date.value, ref: c.ref.value.trim(), notes: c.notes.value.trim() };
+      if (showErrors(map, validateFee(d))) return false;
+      return () => { const r = recordFee(d); if (r.ok) { renderAll(); toast(`Payment of ${money(Number(d.amount))} recorded (demo).`); } else toast(Object.values(r.errors)[0], 'bad'); };
+    } }] });
+}
+function salaryModal(pid) {
+  const p = S.payroll.find(x => x.id === pid), c = commonFields(SAL_METHODS, 'SAL'), map = { method: c.method, date: c.date, ref: c.ref, notes: c.notes };
+  openModal({ title: 'Record salary payment', body: el('div', {}, el('div', { class: 'notice warn' }, 'This records a payment manually. It does not send money and is not a verified bank transfer.'),
+    dl([['Teacher', `${p.tname} · ${p.tid}`], ['Pay period', periodLabel(p.period)], ['Base', money(p.base)], ['Allowances', '+ ' + money(p.allow)], ['Deductions', '− ' + money(p.ded)], ['Net salary', money(p.net)]]), ...c.nodes),
+    actions: [CANCEL, { label: 'Record as paid (manual)', cls: 'btn-action', fn: () => {
+      const d = { pid, method: c.method.value, date: c.date.value, ref: c.ref.value.trim(), notes: c.notes.value.trim() };
+      if (showErrors(map, validateSalary(d))) return false;
+      return () => { const r = recordSalary(d); if (r.ok) { renderAll(); toast(`Salary for ${p.tname} recorded as paid (manual).`); } else toast(Object.values(r.errors)[0], 'bad'); };
+    } }] });
+}
+function setStatus(id, status) { const p = S.payroll.find(x => x.id === id); if (!p || p.status === 'Paid') return; p.status = status; save(); renderAll(); toast(`${p.tname}: ${status}.`, status === 'Failed' ? 'warn' : ''); }
+function advance(id) { const p = S.payroll.find(x => x.id === id); setStatus(id, p.status === 'Draft' ? 'Pending Approval' : 'Processing'); }
+
+function prepareModal() {
+  const per = sel(PERIODS.map(p => [p, periodLabel(p)]), UI.period), initial = sel(['Draft', 'Pending Approval'], 'Draft'), ok = el('input', { type: 'checkbox', id: 'prepOk' }), sum = el('div'), list = el('div');
+  const draw = () => {
+    const rows = S.teachers.map(t => { const issues = teacherIssues(t), ex = S.payroll.find(p => p.tid === t.id && p.period === per.value); return { t, net: calcNet(t.base, t.allow, t.ded), issues, ex, ready: !issues.length && !ex }; });
+    const ready = rows.filter(r => r.ready), total = r2(ready.reduce((a, r) => a + r.net, 0));
+    sum.replaceChildren(dl([['Teachers included', String(ready.length)], ['Total payroll', money(total)], ['Excluded (duplicate or invalid)', String(rows.length - ready.length)]]));
+    list.replaceChildren(table([{ label: 'Teacher', cell: r => `${r.t.name} (${r.t.id})` }, { label: 'Dept', cell: r => r.t.dept }, { label: 'Base', num: 1, cell: r => money(r.t.base) }, { label: 'Allow.', num: 1, cell: r => money(r.t.allow) }, { label: 'Deduct.', num: 1, cell: r => money(r.t.ded) }, { label: 'Net', num: 1, cell: r => money(r.net) },
+      { label: 'Result', cell: r => r.ex ? el('span', { class: 'badge b-warn' }, `Already prepared (${r.ex.status})`) : r.issues.length ? el('span', { class: 'badge b-bad' }, r.issues.join('; ')) : el('span', { class: 'badge b-ok' }, 'Ready') }], rows));
+    draw.count = ready.length;
+  };
+  per.addEventListener('change', draw); draw();
+  openModal({ title: 'Prepare payroll', desc: 'Review every salary breakdown. Existing entries for the same teacher and period are never duplicated.', wide: true,
+    body: el('div', {}, el('div', { class: 'form-row' }, field('Pay period', per), field('Create entries as', initial)), list, el('div', { style: 'height:12px' }), sum,
+      el('label', { class: 'hint', style: 'display:flex;gap:8px;align-items:center' }, ok, 'I have reviewed the breakdown and included teachers.')),
+    actions: [CANCEL, { label: 'Create payroll entries', cls: 'btn-action', fn: () => {
+      if (!draw.count) { toast('No eligible teachers for this period.', 'warn'); return false; }
+      if (!ok.checked) { toast('Tick the review confirmation first.', 'warn'); ok.focus(); return false; }
+      return () => { const r = createPayroll(per.value, initial.value); UI.period = per.value; $('selPeriod').value = per.value; F.p.period = per.value; $('pPeriod').value = per.value; renderAll(); setTab('p'); toast(`${r.created} payroll entr${r.created === 1 ? 'y' : 'ies'} created as ${initial.value}; ${r.skipped} skipped.`); };
+    } }] });
+}
+function notifications() {
+  const od = studentRows().filter(s => s.status === 'Overdue'), pa = S.payroll.filter(p => p.status === 'Pending Approval'), fl = S.payroll.filter(p => p.status === 'Failed');
+  return [{ count: od.length, text: `${od.length} student${od.length === 1 ? '' : 's'} with overdue balances (${money(r2(od.reduce((a, s) => a + s.bal, 0)))})`, tab: 's', st: 'Overdue' },
+    { count: pa.length, text: `${pa.length} payroll entr${pa.length === 1 ? 'y' : 'ies'} pending approval`, tab: 'p', st: 'Pending Approval' }, { count: fl.length, text: `${fl.length} failed payroll entr${fl.length === 1 ? 'y' : 'ies'}`, tab: 'p', st: 'Failed' }].filter(n => n.count);
+}
+function bellModal() {
+  const n = notifications();
+  openModal({ title: 'Notifications', body: n.length ? el('div', {}, n.map(x => el('div', { class: 'notice warn' }, x.text, ' ', el('button', { class: 'btn-secondary btn-sm', onclick: () => { closeModal(); if (x.tab === 's') { F.s.st = x.st; F.s.term = ''; $('sStatus').value = x.st; $('sTerm').value = ''; UI.page.s = 1; renderStudents(); } else { F.p.st = x.st; F.p.period = ''; $('pStatus').value = x.st; $('pPeriod').value = ''; renderPayroll(); } setTab(x.tab); } }, 'View')))) : emptyState('All clear', 'No overdue fees or payroll problems.'), actions: [{ label: 'Close' }] });
+}
+function exportModal() {
+  const b = (t, f) => el('button', { class: 'btn-secondary', style: 'width:100%;margin-bottom:8px;text-align:left', onclick: () => { f(); } }, t);
+  openModal({ title: 'Reports & export', desc: 'CSV files contain the rows currently shown by each table’s filters.', body: el('div', {}, b('Student fees (filtered)', exportStudents), b('Teacher payroll (filtered)', exportPayroll), b('Transactions (filtered)', exportTx), b('Open the Reports tab', () => { closeModal(); setTab('r'); })), actions: [{ label: 'Close' }] });
+}
+const exportStudents = () => exportCSV('student-fees', ['Student', 'ID', 'Class', 'Term', 'Total fees', 'Paid', 'Balance', 'Status', 'Due date', 'Last payment'], stuFiltered().map(s => [s.name, s.id, s.cls, s.term, s.total, s.paid, s.bal, s.status, s.due, s.last]));
+const exportPayroll = () => exportCSV('teacher-payroll', ['Teacher', 'ID', 'Department', 'Base', 'Allowances', 'Deductions', 'Net', 'Pay period', 'Status', 'Reference', 'Paid on', 'Method'], payFiltered().map(p => [p.tname, p.tid, p.dept, p.base, p.allow, p.ded, p.net, p.period, p.status, p.ref, p.paidDate, p.method]));
+const exportTx = () => exportCSV('transactions', ['Reference', 'Date', 'Type', 'Name', 'ID', 'Amount', 'Method', 'Status', 'Notes'], txFiltered().map(t => [t.id, t.date, t.type === 'fee' ? 'Student fee (incoming)' : 'Teacher salary (outgoing)', t.name, t.pid, t.amount, t.method, t.status + ' (manual, unverified)', t.notes]));
+
+/* ---------- Tabs, filters, wiring ---------- */
+const SEARCH = { s: 'sSearch', p: 'pSearch', t: 'tSearch' };
+function setTab(t) {
+  UI.tab = t; document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('panel-' + b.dataset.tab).hidden = !on; });
+  $('gSearch').placeholder = SEARCH[t] ? 'Search the current section…' : 'Search (not used in Reports)'; $('gSearch').disabled = !SEARCH[t]; $('gSearch').value = SEARCH[t] ? $(SEARCH[t]).value : '';
+}
+function bind(id, obj, key, render, page) { $(id).addEventListener(id.endsWith('Search') ? 'input' : 'change', e => { obj[key] = e.target.value; if (page) UI.page[page] = 1; render(); }); }
+function init() {
+  const sIn = sid => $(sid);
+  fill($('selTerm'), TERMS, UI.term); fill($('selPeriod'), PERIODS.map(p => [p, periodLabel(p)]), UI.period);
+  fill($('sClass'), [['', 'All classes'], ...[...new Set(S.students.map(s => s.cls))].sort()], ''); fill($('sTerm'), [['', 'All terms'], ...TERMS], F.s.term); fill($('sStatus'), [['', 'All statuses'], ...FEE_STATUSES], '');
+  fill($('pPeriod'), [['', 'All periods'], ...PERIODS.map(p => [p, periodLabel(p)])], F.p.period); fill($('pStatus'), [['', 'All statuses'], ...PAY_STATUSES], '');
+  fill($('tType'), [['', 'All types'], ['fee', 'Student fee (incoming)'], ['salary', 'Teacher salary (outgoing)']], ''); fill($('tStatus'), [['', 'All statuses'], 'Recorded'], '');
+  $('selTerm').onchange = e => { UI.term = e.target.value; F.s.term = UI.term; $('sTerm').value = UI.term; UI.page.s = 1; renderAll(); };
+  $('selPeriod').onchange = e => { UI.period = e.target.value; F.p.period = UI.period; $('pPeriod').value = UI.period; renderAll(); };
+  bind('sSearch', F.s, 'q', renderStudents, 's'); bind('sClass', F.s, 'cls', renderStudents, 's'); bind('sTerm', F.s, 'term', renderStudents, 's'); bind('sStatus', F.s, 'st', renderStudents, 's');
+  bind('pSearch', F.p, 'q', renderPayroll); bind('pPeriod', F.p, 'period', renderPayroll); bind('pStatus', F.p, 'st', renderPayroll);
+  bind('tSearch', F.t, 'q', renderTx, 't'); bind('tType', F.t, 'type', renderTx, 't'); bind('tStatus', F.t, 'st', renderTx, 't'); bind('tFrom', F.t, 'from', renderTx, 't'); bind('tTo', F.t, 'to', renderTx, 't');
+  $('rFrom').onchange = $('rTo').onchange = renderReports;
+  $('sClear').onclick = () => { Object.assign(F.s, { q: '', cls: '', term: '', st: '' }); ['sSearch', 'sClass', 'sTerm', 'sStatus'].forEach(i => $(i).value = ''); UI.page.s = 1; renderStudents(); };
+  $('pClear').onclick = () => { Object.assign(F.p, { q: '', period: '', st: '' }); ['pSearch', 'pPeriod', 'pStatus'].forEach(i => $(i).value = ''); renderPayroll(); };
+  $('tClear').onclick = () => { Object.assign(F.t, { q: '', type: '', st: '', from: '', to: '' }); ['tSearch', 'tType', 'tStatus', 'tFrom', 'tTo'].forEach(i => $(i).value = ''); UI.page.t = 1; renderTx(); };
+  $('sCsv').onclick = exportStudents; $('pCsv').onclick = exportPayroll; $('tCsv').onclick = exportTx;
+  $('btnRecord').onclick = () => payModal(); $('btnPrepare').onclick = $('pPrepare').onclick = prepareModal; $('btnExport').onclick = exportModal; $('bell').onclick = bellModal;
+  $('btnReset').onclick = () => confirmBox('Reset demo data?', 'All changes you made are discarded and the original fictional records are restored.', 'Reset demo data', () => {
+    localStorage.removeItem(CFG.key); S = seed(); save(); Object.assign(UI, { term: TERMS[0], period: '2026-10' }); Object.assign(F.s, { q: '', cls: '', term: TERMS[0], st: '' }); Object.assign(F.p, { q: '', period: '2026-10', st: '' }); Object.assign(F.t, { q: '', type: '', st: '', from: '', to: '' });
+    ['sSearch', 'pSearch', 'tSearch', 'tFrom', 'tTo', 'rFrom', 'rTo'].forEach(i => $(i).value = ''); ['sClass', 'sStatus', 'pStatus', 'tType', 'tStatus'].forEach(i => $(i).value = '');
+    $('selTerm').value = $('sTerm').value = TERMS[0]; $('selPeriod').value = $('pPeriod').value = '2026-10'; UI.page.s = UI.page.t = 1; renderAll(); toast('Demo data restored.'); }, true);
+  $('gSearch').addEventListener('input', e => { const i = SEARCH[UI.tab]; if (i) { $(i).value = e.target.value; $(i).dispatchEvent(new Event('input')); } });
+  document.querySelectorAll('.tab').forEach(b => { b.onclick = () => setTab(b.dataset.tab); b.onkeydown = e => { const t = [...document.querySelectorAll('.tab')], i = t.indexOf(b), n = e.key === 'ArrowRight' ? t[(i + 1) % t.length] : e.key === 'ArrowLeft' ? t[(i + t.length - 1) % t.length] : null; if (n) { n.focus(); setTab(n.dataset.tab); } }; });
+  $('btnLogout').onclick = () => { ['ln_auth_token', 'ln_user_role', 'ln_user_name', 'ln_live_class_name'].forEach(k => localStorage.removeItem(k)); location.href = 'auth.html?mode=signin'; };
+  $('adminName').textContent = localStorage.getItem('ln_user_name') || 'Administrator';
+  buildSidebar(); setTab('s'); renderAll();
+}
+
+/* Sidebar markup mirrors admin.html (same links, groups and icons) */
+function buildSidebar() {
+  const I = { dash: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>', cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', vid: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>', ppl: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', stu: '<path d="M22 10l-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>', lnk: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', log: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', pay: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="7" y1="15" x2="11" y2="15"/>', wrk: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/>', res: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10.5h5"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/>' };
+  const item = (href, label, ic, active, footer = false) => `<li${footer ? ' style="margin-top:auto;border-top:1px solid var(--border-subtle);padding-top:10px"' : ''}><a class="sidebar-item${active ? ' active' : ''}" href="${href}"${active ? ' aria-current="page"' : ''}><div class="sidebar-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${I[ic]}</svg></div><span class="sidebar-label">${label}</span></a></li>`;
+  // Static, hard-coded strings only (no user data) so innerHTML is safe here
+  $('sidebar').innerHTML = `<div class="sidebar-brand"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Lesson<span style="color:#10b981">Notify</span></span></div><ul class="sidebar-menu">`
+    + item('admin.html', 'Dashboard', 'dash') + item('timetable.html', 'Planning Hub', 'cal') + item('people.html', 'People', 'ppl')
+    + item('delivery_logs.html', 'Delivery Logs', 'log') + item('communication.html', 'Communication', 'msg') + item('workspace.html', 'Workspace', 'wrk')
+    + item('research_hub.html', 'Research Hub', 'res') + item('admin_payments.html', 'Payment Management', 'pay', true) + item('virtual_classroom.html', 'Live Classroom', 'vid')
+    + item('settings.html', 'Settings', 'set', false, true) + '</ul>';
+}
+init();
+window.__LN_PAY__ = { get S() { return S; }, validateFee, recordFee, validateSalary, recordSalary, createPayroll, calcNet, studentRow, money, stuFiltered, payFiltered, txFiltered, csvCell, teacherIssues, seed };
+})();
+</script>
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  const originalButton = document.querySelector('.mobile-menu-btn');
+  if (!sidebar || !backdrop || !originalButton) return;
+  const menuButton = originalButton.cloneNode(true);
+  originalButton.replaceWith(menuButton);
+  const setOpen = open => {
+    sidebar.classList.toggle('mobile-open', open);
+    document.body.classList.toggle('sidebar-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+  };
+  menuButton.addEventListener('click', () => setOpen(!sidebar.classList.contains('mobile-open')));
+  backdrop.addEventListener('click', () => setOpen(false));
+  sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setOpen(false)));
+  window.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 760) setOpen(false); });
+})();
+</script>
+</body>
+</html>
