@@ -1,0 +1,216 @@
+{
+  "institutions": [
+    {
+      "id": "northfield-academy",
+      "name": "Northfield Academy",
+      "type": "secondary",
+      "country": "United Kingdom",
+      "timezone": "Europe/London",
+      "language": "en",
+      "theme": "navy-cyan",
+      "status": "approved",
+      "config": "{\"institutionType\":\"secondary\",\"academicYear\":\"2026/27\",\"terms\":3,\"reminderPolicy\":{\"defaultWindowMinutes\":30,\"channels\":[\"in-app\"]},\"calendar\":{\"weekStartsOn\":\"Monday\"}}"
+    },
+    {
+      "id": "city-tech-university",
+      "name": "City Tech University",
+      "type": "university",
+      "country": "Canada",
+      "timezone": "America/Toronto",
+      "language": "en",
+      "theme": "violet-navy",
+      "status": "approved",
+      "config": "{\"institutionType\":\"university\",\"academicYear\":\"2026/27\",\"semesters\":2,\"reminderPolicy\":{\"defaultWindowMinutes\":45,\"channels\":[\"in-app\",\"email\"]},\"calendar\":{\"weekStartsOn\":\"Monday\"}}"
+    },
+    {
+      "id": "riverside-college",
+      "name": "Riverside College",
+      "type": "university",
+      "country": "Canada",
+      "timezone": "America/Toronto",
+      "language": "en",
+      "theme": "violet-navy",
+      "status": "approved",
+      "config": "{\"institutionType\":\"university\",\"name\":\"Riverside College\",\"shortName\":\"RC\",\"country\":\"Canada\",\"timezone\":\"America/Toronto\",\"language\":\"en\",\"theme\":\"violet-navy\",\"calendar\":{\"academicYear\":\"2026/27\",\"weekStartsOn\":\"Monday\"},\"reminderPolicy\":{\"defaultWindowMinutes\":30,\"channels\":[\"in-app\"]},\"enabledFeatures\":[\"chat\",\"timetable\",\"notifications\"],\"type\":\"university\"}"
+    }
+  ],
+  "users": [
+    {
+      "id": "northfield-admin",
+      "institution_id": "northfield-academy",
+      "name": "Naomi Clarke",
+      "role": "Super Administrator",
+      "email": "naomi@northfield.example",
+      "permissions": "{\"manageInstitution\":true,\"viewAllTimetables\":true}",
+      "preferences": "{\"language\":\"en\",\"reminders\":true}"
+    },
+    {
+      "id": "northfield-teacher",
+      "institution_id": "northfield-academy",
+      "name": "Daniel Reed",
+      "role": "Teacher",
+      "email": "daniel@northfield.example",
+      "permissions": "{\"viewSchedule\":true,\"broadcastAnnouncements\":true}",
+      "preferences": "{\"language\":\"en\",\"reminderWindowMinutes\":35}"
+    },
+    {
+      "id": "northfield-student",
+      "institution_id": "northfield-academy",
+      "name": "Aisha Khan",
+      "role": "Student",
+      "email": "aisha@northfield.example",
+      "permissions": "{\"viewOwnSchedule\":true,\"viewOwnNotifications\":true}",
+      "preferences": "{\"language\":\"en\",\"reminderWindowMinutes\":30}"
+    },
+    {
+      "id": "city-admin",
+      "institution_id": "city-tech-university",
+      "name": "Priya Menon",
+      "role": "Institution Administrator",
+      "email": "priya@citytech.example",
+      "permissions": "{\"manageInstitution\":true,\"manageFaculty\":true}",
+      "preferences": "{\"language\":\"en\",\"notifications\":true}"
+    },
+    {
+      "id": "city-teacher",
+      "institution_id": "city-tech-university",
+      "name": "Prof. Saeed Nader",
+      "role": "Teacher",
+      "email": "saeed@citytech.example",
+      "permissions": "{\"viewSchedule\":true,\"manageCourseMaterial\":true}",
+      "preferences": "{\"language\":\"en\",\"reminderWindowMinutes\":45}"
+    },
+    {
+      "id": "city-student",
+      "institution_id": "city-tech-university",
+      "name": "Miguel Santos",
+      "role": "Student",
+      "email": "miguel@citytech.example",
+      "permissions": "{\"viewOwnSchedule\":true,\"viewAssignments\":true}",
+      "preferences": "{\"language\":\"en\",\"reminderWindowMinutes\":45}"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "n-a-math",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "subject": "Mathematics",
+      "teacher": "Mr. Reed",
+      "class_name": "Year 10A",
+      "room": "B12",
+      "starts_at": "2026-10-26T16:00:00.000Z",
+      "ends_at": "2026-10-26T16:55:00.000Z",
+      "notes": "Topic: Algebra review"
+    },
+    {
+      "id": "n-a-english",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "subject": "English",
+      "teacher": "Mrs. Collins",
+      "class_name": "Year 10A",
+      "room": "C4",
+      "starts_at": "2026-10-27T18:00:00.000Z",
+      "ends_at": "2026-10-27T18:55:00.000Z",
+      "notes": "Essay workshop"
+    },
+    {
+      "id": "n-a-science",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "subject": "Science",
+      "teacher": "Dr. Patel",
+      "class_name": "Year 10A",
+      "room": "Lab 2",
+      "starts_at": "2026-10-28T21:00:00.000Z",
+      "ends_at": "2026-10-28T21:55:00.000Z",
+      "notes": "Practical investigation"
+    },
+    {
+      "id": "n-a-ict",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "subject": "ICT",
+      "teacher": "Mr. Reed",
+      "class_name": "Year 10A",
+      "room": "IT Suite",
+      "starts_at": "2026-10-29T17:00:00.000Z",
+      "ends_at": "2026-10-29T17:55:00.000Z",
+      "notes": "Data project"
+    },
+    {
+      "id": "u-lecture-1",
+      "institution_id": "city-tech-university",
+      "user_id": "city-student",
+      "subject": "Artificial Intelligence",
+      "teacher": "Prof. Nader",
+      "class_name": "CS-305",
+      "room": "R-210",
+      "starts_at": "2026-10-26T17:30:00.000Z",
+      "ends_at": "2026-10-26T18:45:00.000Z",
+      "notes": "Machine learning overview"
+    },
+    {
+      "id": "u-lecture-2",
+      "institution_id": "city-tech-university",
+      "user_id": "city-student",
+      "subject": "Systems Design",
+      "teacher": "Prof. Nader",
+      "class_name": "SE-220",
+      "room": "A-204",
+      "starts_at": "2026-10-27T20:30:00.000Z",
+      "ends_at": "2026-10-27T21:45:00.000Z",
+      "notes": "Requirements gathering"
+    },
+    {
+      "id": "u-lab-1",
+      "institution_id": "city-tech-university",
+      "user_id": "city-student",
+      "subject": "Distributed Systems Lab",
+      "teacher": "Mr. Gupta",
+      "class_name": "CS-420",
+      "room": "Lab 3",
+      "starts_at": "2026-10-28T22:00:00.000Z",
+      "ends_at": "2026-10-28T23:15:00.000Z",
+      "notes": "Microservice deployment"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notify-1",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "type": "upcoming_lesson",
+      "channel": "in-app",
+      "status": "pending",
+      "scheduled_for": "2026-10-24T20:29:39.127Z",
+      "message": "Your Mathematics lesson starts in 30 minutes in room B12.",
+      "dedupe_key": "northfield-student|northfield-academy|upcoming_lesson|n-a-math"
+    },
+    {
+      "id": "notify-2",
+      "institution_id": "city-tech-university",
+      "user_id": "city-student",
+      "type": "upcoming_lesson",
+      "channel": "in-app",
+      "status": "pending",
+      "scheduled_for": "2026-10-24T20:44:39.127Z",
+      "message": "Your AI lecture begins in 45 minutes in room R-210.",
+      "dedupe_key": "city-student|city-tech-university|upcoming_lesson|u-lecture-1"
+    },
+    {
+      "id": "dedupe-test",
+      "institution_id": "northfield-academy",
+      "user_id": "northfield-student",
+      "type": "upcoming_lesson",
+      "channel": "in-app",
+      "status": "pending",
+      "scheduled_for": "2026-10-24T20:04:42.761Z",
+      "message": "Test reminder",
+      "dedupe_key": "dedupe-test-key"
+    }
+  ],
+  "conversations": [],
+  "audit_events": []
+}
