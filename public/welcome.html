@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.json">
+    <title>Welcome to Lesson Notify — Timetable Automation Suite</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
+        
+        body { 
+            background-color: #030712; 
+            color: #f8fafc; 
+            min-height: 100vh; 
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 0 20px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* LIGHT MODE OVERRIDES & THEME ENGINE */
+        body.light-theme {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        body.light-theme .tech-background {
+            background-color: #f8fafc;
+        }
+
+        body.light-theme .tech-background::before {
+            background-image: 
+                linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+        }
+
+        body.light-theme .orb-1 { background: rgba(37, 99, 235, 0.15); }
+        body.light-theme .orb-2 { background: rgba(16, 185, 129, 0.12); }
+        body.light-theme .orb-3 { background: rgba(139, 92, 246, 0.1); }
+
+        body.light-theme .scanlines {
+            background: repeating-linear-gradient(to bottom, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 3px, rgba(0, 0, 0, 0.03) 4px);
+        }
+
+        body.light-theme .hero-title { color: #0f172a; }
+        body.light-theme .hero-desc { color: #475569; }
+
+        body.light-theme .gateway-4d-logo {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(241, 245, 249, 0.95));
+            border-color: rgba(59, 130, 246, 0.25);
+            box-shadow: 0 12px 35px -5px rgba(37, 99, 235, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        body.light-theme .gateway-4d-logo span { color: #0f172a !important; }
+
+        body.light-theme .live-section,
+        body.light-theme footer {
+            background: rgba(255, 255, 255, 0.85) !important;
+            border-color: rgba(226, 232, 240, 0.9) !important;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.04) !important;
+        }
+
+        body.light-theme h3, body.light-theme h4, body.light-theme h5 { color: #0f172a !important; }
+        body.light-theme p, body.light-theme li a { color: #475569 !important; }
+
+        body.light-theme .live-section.live-active {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.15), 0 20px 40px rgba(0,0,0,0.08) !important;
+            background: rgba(255, 255, 255, 0.98) !important;
+        }
+
+        body.light-theme div[style*="background: rgba(17, 24, 39"] {
+            background: rgba(248, 250, 252, 0.9) !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        body.light-theme .ticker-wrapper {
+            background: rgba(241, 245, 249, 0.9) !important;
+            border-color: #e2e8f0 !important;
+        }
+        body.light-theme .ticker-item { color: #475569 !important; }
+
+        /* HIGH-END TECH LIVE BACKGROUND ENGINE */
+        .tech-background {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -2;
+            background-color: #030712;
+            overflow: hidden;
+        }
+
+        .tech-background::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center center;
+            animation: gridScroll 15s linear infinite;
+            mask-image: radial-gradient(circle at center, black 15%, transparent 60%);
+            -webkit-mask-image: radial-gradient(circle at center, black 15%, transparent 60%);
+        }
+        @keyframes gridScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        .orb-1, .orb-2, .orb-3 {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: floatOrb 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .orb-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(37, 99, 235, 0.45); }
+        .orb-2 { bottom: -10%; right: -10%; width: 60vw; height: 60vw; background: rgba(16, 185, 129, 0.35); animation-delay: -7s; animation-direction: alternate-reverse; }
+        .orb-3 { top: 30%; left: 40%; width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.3); animation-delay: -14s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(10%, 15%) scale(1.1); }
+            100% { transform: translate(-10%, 5%) scale(0.9); }
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: repeating-linear-gradient(to bottom, transparent, transparent 2px, rgba(0, 0, 0, 0.15) 3px, rgba(0, 0, 0, 0.15) 4px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* HOVER-TO-LIVE INTERACTIVE SECTION ENGINE */
+        .live-section {
+            background: rgba(11, 15, 25, 0.55);
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 50px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: translateY(0);
+        }
+
+        .live-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            transition: left 0.7s ease;
+        }
+
+        .live-section.live-active {
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.22), 0 25px 50px rgba(0,0,0,0.6);
+            transform: translateY(-4px);
+            background: rgba(13, 19, 33, 0.85);
+        }
+
+        .live-section.live-active::before {
+            left: 100%;
+        }
+
+        .section-live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 15px;
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .live-section.live-active .section-live-badge {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .section-one-hero {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .hero-grid { 
+            display: grid; 
+            grid-template-columns: 1.25fr 1fr; 
+            gap: 60px; 
+            align-items: center; 
+            text-align: left; 
+            width: 100%;
+        }
+        .hero-tag { display: inline-block; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10b981; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-bottom: 25px; letter-spacing: 0.5px; }
+        .hero-title { font-size: 48px; font-weight: 800; line-height: 1.15; color: #ffffff; margin-bottom: 20px; }
+        .hero-title span { color: #10b981; }
+        .hero-desc { color: #94a3b8; font-size: 17px; line-height: 1.6; margin-bottom: 40px; max-width: 540px; }
+        
+        .action-button-grid { display: flex; gap: 20px; }
+        .btn-primary { 
+            background: linear-gradient(-45deg, #10b981, #2563eb, #059669, #1d4ed8); background-size: 300% 300%; animation: liveButton 4s ease infinite;
+            color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25); transition: all 0.3s ease; 
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(37, 99, 235, 0.4); }
+        .btn-secondary { background-color: transparent; color: inherit; text-decoration: none; padding: 16px 32px; border-radius: 8px; font-size: 16px; font-weight: 700; border: 2px solid #2563eb; display: inline-flex; align-items: center; gap: 10px; transition: all 0.3s ease; }
+        .btn-secondary:hover { background-color: rgba(37, 99, 235, 0.05); transform: translateY(-2px); }
+        @keyframes liveButton { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .preview-wrapper { 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center; 
+            gap: 30px;
+            width: 100%; 
+            max-width: 480px; 
+            margin-left: auto; 
+            perspective: 1000px;
+        }
+        .live-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #10b981; letter-spacing: 1px; }
+
+        @keyframes rotate3D4DSolid {
+            0% { 
+                transform: perspective(1000px) rotateY(0deg); 
+                box-shadow: 0 12px 35px -5px rgba(16, 185, 129, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.2); 
+            }
+            50% { 
+                transform: perspective(1000px) rotateY(180deg); 
+                box-shadow: 0 12px 35px -5px rgba(37, 99, 235, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.2); 
+            }
+            100% { 
+                transform: perspective(1000px) rotateY(360deg); 
+                box-shadow: 0 12px 35px -5px rgba(16, 185, 129, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.2); 
+            }
+        }
+
+        .gateway-4d-logo {
+            animation: rotate3D4DSolid 8s linear infinite;
+            transform-style: preserve-3d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 16px 28px;
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.85), rgba(11, 15, 25, 0.95));
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .gateway-4d-logo svg, 
+        .gateway-4d-logo .brand-text-inline {
+            transform: translateZ(15px);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .performance-title { font-size: 28px; font-weight: 800; color: #ffffff; margin-bottom: 15px; }
+        .performance-desc { color: #94a3b8; font-size: 16px; line-height: 1.6; margin-bottom: 30px; max-width: 800px; }
+        
+        .ticker-wrapper { background: rgba(6, 8, 15, 0.7); border: 1px solid rgba(31, 41, 55, 0.8); border-radius: 8px; padding: 16px 0; overflow: hidden; display: flex; width: 100%; }
+        .ticker-track { display: flex; width: max-content; animation: continuousScroll 25s linear infinite; }
+        .ticker-item { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; padding: 0 35px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+        .ticker-item span.highlight { color: #10b981; background: rgba(16, 185, 129, 0.1); padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.2); }
+        
+        @keyframes continuousScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @media(max-width: 900px) { .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 40px; } .preview-wrapper { margin: 0 auto; } .action-button-grid { justify-content: center; } }
+
+        /* --- ENHANCED HIGH-TECH ROLE SELECTION MODAL --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(3, 7, 18, 0.88); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+.modal-container {
+    background: rgba(11, 15, 25, 0.95); 
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 20px; 
+    width: 95%; 
+    max-width: 540px; /* Made bigger */
+    padding: 45px;     /* Increased padding */
+    box-shadow: 0 0 50px rgba(16, 185, 129, 0.15), 0 25px 60px rgba(0,0,0,0.7); 
+    transform: translateY(20px) scale(0.95); 
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* High-tech scanning line accent inside the modal */
+.modal-container::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #10b981, #2563eb, transparent);
+    animation: techScan 4s linear infinite;
+}
+@keyframes techScan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* --- UNIFIED HIGH-TECH ROLE SELECTION MODAL (DARK & LIGHT MODE) --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(3, 7, 18, 0.88); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+.modal-container {
+    background: #0b0f19; 
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: 20px; 
+    width: 95%; 
+    max-width: 540px; 
+    padding: 45px;     
+    box-shadow: 0 0 50px rgba(16, 185, 129, 0.15), 0 25px 60px rgba(0,0,0,0.7); 
+    transform: translateY(20px) scale(0.95); 
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* High-tech scanning line accent */
+.modal-container::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #10b981, #2563eb, transparent);
+    animation: techScan 4s linear infinite;
+}
+@keyframes techScan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.modal-overlay.active .modal-container { transform: translateY(0) scale(1); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.modal-header h3 { font-size: 24px; color: #ffffff; font-weight: 800; letter-spacing: -0.5px; }
+.close-modal { background: none; border: none; color: #64748b; font-size: 32px; cursor: pointer; line-height: 1; transition: color 0.2s; }
+.close-modal:hover { color: #ef4444; }
+
+/* Role Buttons - Dark Mode Defaults */
+.role-btn {
+    display: flex; align-items: center; gap: 20px; width: 100%; padding: 20px; margin-bottom: 18px;
+    background: #111827; border: 1px solid #1f2937;
+    border-radius: 12px; color: #f8fafc; font-size: 16px; font-weight: 700;
+    text-align: left; cursor: pointer; transition: all 0.3s ease;
+    position: relative;
+}
+.role-btn:last-child { margin-bottom: 0; }
+
+.role-icon { 
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; background: rgba(255, 255, 255, 0.03); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06); 
+}
+
+/* Dark Mode Hover Glows */
+.role-btn[data-role="admin"]:hover { 
+    border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); 
+    transform: translateY(-3px); box-shadow: 0 0 25px rgba(59, 130, 246, 0.35), 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+.role-btn[data-role="teacher"]:hover { 
+    border-color: #10b981; background: rgba(16, 185, 129, 0.15); 
+    transform: translateY(-3px); box-shadow: 0 0 25px rgba(16, 185, 129, 0.35), 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+.role-btn[data-role="student"]:hover { 
+    border-color: #8b5cf6; background: rgba(139, 92, 246, 0.15); 
+    transform: translateY(-3px); box-shadow: 0 0 25px rgba(139, 92, 246, 0.35), 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* --- LIGHT THEME OVERRIDES --- */
+body.light-theme .modal-overlay { background: rgba(241, 245, 249, 0.85); }
+body.light-theme .modal-container { background: #ffffff; border-color: rgba(16, 185, 129, 0.4); box-shadow: 0 0 40px rgba(16, 185, 129, 0.1), 0 20px 40px rgba(0,0,0,0.08); }
+body.light-theme .modal-header h3 { color: #0f172a; }
+body.light-theme .close-modal { color: #64748b; }
+
+body.light-theme .role-btn { 
+    background: #f8fafc; border-color: #cbd5e1; color: #0f172a; 
+}
+body.light-theme .role-icon { 
+    background: #f1f5f9; border-color: #e2e8f0; 
+}
+
+/* Light Theme Hover Glows */
+body.light-theme .role-btn[data-role="admin"]:hover { 
+    border-color: #3b82f6; background: rgba(59, 130, 246, 0.08); box-shadow: 0 0 20px rgba(59, 130, 246, 0.25); 
+}
+body.light-theme .role-btn[data-role="teacher"]:hover { 
+    border-color: #10b981; background: rgba(16, 185, 129, 0.08); box-shadow: 0 0 20px rgba(16, 185, 129, 0.25); 
+}
+body.light-theme .role-btn[data-role="student"]:hover { 
+    border-color: #8b5cf6; background: rgba(139, 92, 246, 0.08); box-shadow: 0 0 20px rgba(139, 92, 246, 0.25); 
+}
+
+        /* --- 3D LIVE BACKGROUND CANVAS + SCROLL DEPTH --- */
+        #techCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #10b981, #2563eb, #8b5cf6); z-index: 10000; pointer-events: none; }
+
+        .live-section, .footer-3d {
+            --rx: 0deg; --tz: 0px; --lift: 0px; --op: 1;
+            transform: perspective(1400px) translateY(var(--lift)) rotateX(var(--rx)) translateZ(var(--tz));
+            transform-origin: 50% 50%;
+            opacity: var(--op);
+            will-change: transform, opacity;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .live-section.live-active { --lift: -4px; transform: perspective(1400px) translateY(var(--lift)) rotateX(var(--rx)) translateZ(var(--tz)); }
+        .gateway-4d-logo { margin-top: var(--logoY, 0px); }
+        .hero-text-side { transform: translate3d(0, var(--heroY, 0px), 0); }
+        .preview-wrapper { transform: perspective(1000px) rotateX(var(--pry, 0deg)) rotateY(var(--prx, 0deg)); transition: transform 0.15s ease-out; }
+        @media (prefers-reduced-motion: reduce) {
+            .live-section, .footer-3d { --rx: 0deg !important; --tz: 0px !important; --op: 1 !important; }
+            .hero-text-side, .preview-wrapper { transform: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ROLE SELECTION MODAL OVERLAY -->
+    <div id="roleModalOverlay" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Select Your Workspace</h3>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <button onclick="window.location.href='admin_register.html'" class="role-btn" data-role="admin">
+                    <span class="role-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <polyline points="9 12 11 14 15 10"></polyline>
+                        </svg>
+                    </span>
+                    <span>Facility Administrator</span>
+                </button>
+                <button class="role-btn" data-role="teacher">
+                    <span class="role-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                            <line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line>
+                            <line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line>
+                            <line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line>
+                            <line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line>
+                        </svg>
+                    </span>
+                    <span>Faculty Instructor</span>
+                </button>
+                <button class="role-btn" data-role="student">
+                    <span class="role-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
+                    <span>Enrolled Student</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- TECH BACKGROUND ELEMENTS -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="tech-background">
+        <canvas id="techCanvas"></canvas>
+        <div class="orb-1"></div>
+        <div class="orb-2"></div>
+        <div class="orb-3"></div>
+    </div>
+    <div class="scanlines"></div>
+
+    <!-- SECTION 1: HERO CONTAINER ROW BLOCK -->
+    <div class="section-one-hero">
+        <section class="hero-grid">
+            <div class="hero-text-side">
+                <div class="hero-tag">NIGERIA MULTI-TENANT DEPLOYMENT</div>
+                <h1 class="hero-title">Timetable Alerts.<br>Every Period <span>Guaranteed</span>.</h1>
+                <p class="hero-desc">Prevent classroom delays, missing lecture logs, and venue communication gaps. Automate instant SMS, WhatsApp, and dashboard triggers directly to instructors across your entire learning facility.</p>
+                <div class="action-button-grid">
+                    <a href="auth.html" class="btn-primary">
+                        <span>Get started</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                    <a href="auth.html?mode=signin" class="btn-secondary">Faculty Log In</a>
+                </div>
+            </div>
+            <div class="preview-showcase-side">
+                <div class="preview-wrapper">
+                    <div class="gateway-4d-logo">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="55" height="55" style="overflow: visible; flex-shrink: 0;">
+                            <rect x="15" y="15" width="70" height="70" rx="8" fill="none" stroke="#1e40af" stroke-width="3" />
+                            <rect x="32" y="32" width="36" height="36" rx="4" fill="none" stroke="#10b981" stroke-width="3" />
+                            <line x1="15" y1="15" x2="32" y2="32" stroke="#3b82f6" stroke-width="2" />
+                            <line x1="85" y1="15" x2="68" y2="32" stroke="#3b82f6" stroke-width="2" />
+                            <line x1="15" y1="85" x2="32" y2="68" stroke="#3b82f6" stroke-width="2" />
+                            <line x1="85" y1="85" x2="68" y2="68" stroke="#3b82f6" stroke-width="2" />
+                            <circle cx="50" cy="50" r="6" fill="#10b981" />
+                        </svg>
+                        <div class="brand-text-inline" style="display: flex; align-items: center; gap: 8px; white-space: nowrap;">
+                            <span style="font-family: sans-serif; font-size: 28px; font-weight: 900; color: inherit; line-height: 1;">Lesson</span>
+                            <span style="font-family: sans-serif; font-size: 28px; font-weight: 900; color: #10b981; line-height: 1;">Notify</span>
+                        </div>
+                    </div>
+
+                    <div class="live-status">
+                        <span style="color: #10b981; font-size: 16px; animation: pulse 2s infinite;">●</span> GATEWAY LIVE
+                    </div>        
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SECTION 2: SIMULTANEOUS BROADCASTS ENGINE (HOVER TO LIVE) -->
+    <section class="live-section" style="width: 100%; max-width: 1200px; margin-bottom: 60px; text-align: left;">
+        <div class="section-live-badge"><span style="color: #10b981;">●</span> LESSON NOTIFY// CORE SERVICE CAPABILITY</div>
+        <h3 class="performance-title">High-Capacity Simultaneous Alerts Engine</h3>
+        <p class="performance-desc">Lesson Notify processes timetable loops using non-blocking, multi-channel concurrency routers [local]. When an automated checkpoint fires, your server targets multiple faculty instructors and student notification lines simultaneously—ensuring instant delivery across the entire institution without delay.</p>
+        
+        <div class="ticker-wrapper">
+            <div class="ticker-track">
+                <div class="ticker-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg> <span class="highlight">SIMULTANEOUS BROADCASTS ACTIVE</span></div>
+                <div class="ticker-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Firing concurrent alerts to multiple instructor phones and student groups instantly</div>
+                <div class="ticker-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Non-blocking asynchronous network matrix routing active</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: PLATFORM ADVANTAGES (HOVER TO LIVE) -->
+    <section class="live-section" style="width: 100%; max-width: 1200px; margin: 0 auto 120px auto; text-align: left; display: block; clear: both;">
+        <div class="section-live-badge"><span style="color: #10b981;">●</span> LESSON NOTIFY// PLATFORM ADVANTAGES</div>
+        <h3 style="font-size: 26px; font-weight: 800; color: inherit; margin-bottom: 35px; letter-spacing: -0.5px;">Why Institutional Leaders Choose Lesson Notify</h3>
+        
+        <div style="background: rgba(17, 24, 39, 0.8); border: 1px solid #1f2937; border-radius: 10px; padding: 25px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 20px; transition: border 0.3s;" onmouseenter="this.style.borderColor='#10b981'" onmouseleave="this.style.borderColor='#1f2937'">
+            <div style="font-size: 28px; background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 8px; line-height: 1;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">Zero Classroom Delay Leakage</h4>
+                <p style="font-size: 14.5px; color: #94a3b8; line-height: 1.5;">Eliminate empty lecture theatres and venue tracking confusion [local]. Automated triggers notify faculty lines exactly 10 minutes before an operational shift opens, keeping timetables running on absolute time anchors.</p>
+            </div>
+        </div>
+
+        <div style="background: rgba(17, 24, 39, 0.8); border: 1px solid #1f2937; border-radius: 10px; padding: 25px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 20px; transition: border 0.3s;" onmouseenter="this.style.borderColor='#2563eb'" onmouseleave="this.style.borderColor='#1f2937'">
+            <div style="font-size: 28px; background: rgba(37, 99, 235, 0.1); padding: 12px; border-radius: 8px; line-height: 1;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+            <div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">100% Network Delivery Routing Assurance</h4>
+                <p style="font-size: 14.5px; color: #94a3b8; line-height: 1.5;">Equipped with high-priority carrier endpoints and smart DND (Do Not Disturb) bypass fallback relays. Your system bypasses strict consumer barriers to land emergency announcements right inside user handsets instantly.</p>
+            </div>
+        </div>
+
+        <div style="background: rgba(17, 24, 39, 0.8); border: 1px solid #1f2937; border-radius: 10px; padding: 25px; display: flex; align-items: flex-start; gap: 20px; transition: border 0.3s;" onmouseenter="this.style.borderColor='#60a5fa'" onmouseleave="this.style.borderColor='#1f2937'">
+            <div style="font-size: 28px; background: rgba(96, 165, 250, 0.1); padding: 12px; border-radius: 8px; line-height: 1;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">Decoupled Management Transparency</h4>
+                <p style="font-size: 14.5px; color: #94a3b8; line-height: 1.5;">Empower administrative staff and institution founders with specialized control desks. Monitor delivery logs concurrently, view live platform activity streams, and adjust timetable rosters through a protected workspace layer.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: WORKSPACE ONBOARDING (HOVER TO LIVE) -->
+    <section class="live-section" style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(11, 15, 25, 0.8)); padding: 60px 45px; margin: 0 auto 120px auto; text-align: center; width: 100%; max-width: 1200px; display: block; clear: both;">
+        <div class="section-live-badge"><span style="color: #10b981;">●</span> LESSON NOTIFY// WORKSPACE ONBOARDING</div>
+        
+        <h3 style="font-size: 32px; font-weight: 800; color: inherit; margin-bottom: 15px; letter-spacing: -0.5px;">Ready to Eliminate Classroom Delays?</h3>
+        <p style="color: #94a3b8; font-size: 16px; line-height: 1.6; margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto;">
+            Join modern academies and high-scale learning centers leveraging automated network dispatches. Set up your multi-tenant facility configuration parameters, onboard instructors, and deploy concurrent schedule alerts in under 5 minutes.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; max-width: 950px; margin: 0 auto 45px auto; text-align: left;">
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px;">
+                <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; margin-bottom: 12px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <h4 style="font-size: 15px; font-weight: 700; color: inherit; margin-bottom: 5px;">Instant Activation</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Zero long technical hardware setups. Upload your spreadsheet or map periods instantly from any browser desk.</p>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px;">
+                <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; margin-bottom: 12px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                <h4 style="font-size: 15px; font-weight: 700; color: inherit; margin-bottom: 5px;">Direct Handset Pings</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Bridge communication links effortlessly. Faculty lines receive clear alerts right inside mobile pockets directly on time.</p>
+            </div>
+            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px;">
+                <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; margin-bottom: 12px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                <h4 style="font-size: 15px; font-weight: 700; color: inherit; margin-bottom: 5px;">Protect Operational ROI</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Eradicate missing log hours and unutilized hall capacity leaks to maximize institutional resource values.</p>
+            </div>
+        </div>
+
+        <a href="auth.html" class="btn-primary" style="padding: 18px 45px; font-size: 17px; text-decoration: none; border-radius: 8px;">
+            <span>Get Started Now</span>
+            <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 5px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+    </section>
+    
+    <!-- SECTION 5: PILOT WORKSPACES (HOVER TO LIVE) -->
+    <section class="live-section" style="width: 100%; max-width: 1200px; margin: 0 auto 120px auto; text-align: left; display: block; clear: both;">
+        <div class="section-live-badge"><span style="color: #10b981;">●</span> LESSON NOTIFY// INSTANT WORKSPACE INTEGRATION</div>
+        
+        <h3 style="font-size: 26px; font-weight: 800; color: inherit; margin-bottom: 15px; letter-spacing: -0.5px;">Supported Pilot Workspaces & Centers</h3>
+        <p style="color: #64748b; font-size: 15px; margin-bottom: 35px; max-width: 700px;">Our open-source scraper matrices instantly map out campus venues, training rooms, and specialized lab coordinates across top environments [local].</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; width: 100%;">
+            
+            <div style="background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(30, 41, 59, 0.8); border-radius: 10px; padding: 25px; transition: all 0.3s;" onmouseenter="this.style.borderColor='#10b981'; this.style.transform='translateY(-2px)';" onmouseleave="this.style.borderColor='rgba(30, 41, 59, 0.8)'; this.style.transform='none';">
+                <div style="font-size: 10px; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Ecosystem Pilot Hub</div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">Tech Innovation Hub</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Active deployment node. Mapped for training labs, developer cohorts, and automated workspace alerts [local].</p>
+            </div>
+
+            <div style="background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(30, 41, 59, 0.8); border-radius: 10px; padding: 25px; transition: all 0.3s;" onmouseenter="this.style.borderColor='#10b981'; this.style.transform='translateY(-2px)';" onmouseleave="this.style.borderColor='rgba(30, 41, 59, 0.8)'; this.style.transform='none';">
+                <div style="font-size: 10px; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Private Academy Node</div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">Apex Executive Academy</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Pre-configured structure parameters. Tailored for weekday corporate sessions and weekend tutorial tracks.</p>
+            </div>
+
+            <div style="background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(30, 41, 59, 0.8); border-radius: 10px; padding: 25px; transition: all 0.3s;" onmouseenter="this.style.borderColor='#10b981'; this.style.transform='translateY(-2px)';" onmouseleave="this.style.borderColor='rgba(30, 41, 59, 0.8)'; this.style.transform='none';">
+                <div style="font-size: 10px; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Digital School Node</div>
+                <h4 style="font-size: 17px; font-weight: 700; color: inherit; margin-bottom: 6px;">Matrix Digital School</h4>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Optimized timeline sync. Built for rotating high-intensity skill cohorts and dynamic short-term course tracks.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER WITH THEME SWITCHER -->
+    <footer class="footer-3d" style="background: rgba(11, 15, 25, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid rgba(30, 41, 59, 0.8); border-radius: 16px 16px 0 0; padding: 60px 40px 40px 40px; margin-top: 40px; text-align: left; width: 100%; max-width: 1200px; clear: both; position: relative; box-shadow: 0 -20px 40px rgba(0,0,0,0.3);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; margin-bottom: 50px;">
+            
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                    <span style="font-family: sans-serif; font-size: 20px; font-weight: 900; color: inherit;">Lesson</span>
+                    <span style="font-family: sans-serif; font-size: 20px; font-weight: 900; color: #10b981;">Notify</span>
+                </div>
+                <p style="font-size: 13px; color: #64748b; line-height: 1.5;">High-scale multi-tenant notification dispatch matrix for modern academies, tech hubs, and multi-facility learning institutions [local].</p>
+            </div>
+
+            <div>
+                <h5 style="font-size: 12px; font-weight: 700; color: inherit; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;">Platform Hubs</h5>
+                <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px;">
+                    <li><a href="/auth.html?mode=signin" style="color: #94a3b8; text-decoration: none; font-size: 13.5px; transition: color 0.2s;" onmouseenter="this.style.color='#10b981'" onmouseleave="this.style.color='#94a3b8'">School Administrative Gate</a></li>
+                    <li><a href="/auth.html?mode=signin" style="color: #94a3b8; text-decoration: none; font-size: 13.5px; transition: color 0.2s;" onmouseenter="this.style.color='#10b981'" onmouseleave="this.style.color='#94a3b8'">Faculty Instructor Portal</a></li>
+                    <li><a href="/admin-dashboard" style="color: #94a3b8; text-decoration: none; font-size: 13.5px; transition: color 0.2s;" onmouseenter="this.style.color='#10b981'" onmouseleave="this.style.color='#94a3b8'">Control Console Workspace</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h5 style="font-size: 12px; font-weight: 700; color: inherit; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;">Network Status</h5>
+                <div style="background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(31, 41, 55, 0.8); padding: 15px; border-radius: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: inherit; font-weight: 600;">
+                        <span style="color: #10b981; animation: pulse 2s infinite;">●</span> System Operations: Nominal
+                    </div>
+                    <p style="font-size: 11px; color: #64748b; margin-top: 5px; font-family: monospace;">API Uptime: 99.98% Core Active</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="border-top: 1px solid rgba(30, 41, 59, 0.8); padding-top: 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <p style="font-size: 13px; color: #64748b;">&copy; 2026 Lesson Notify Inc. All Rights Reserved.</p>
+                <p style="font-size: 11px; color: #475569; margin-top: 4px;">Automating multi-tenant communication links concurrently [local].</p>
+            </div>
+            
+            <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <button id="themeToggleBtn" style="background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3); color: #3b82f6; padding: 6px 14px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;" onmouseenter="this.style.background='rgba(37, 99, 235, 0.2)'" onmouseleave="this.style.background='rgba(37, 99, 235, 0.1)'">
+                    <span id="themeIcon" style="display:flex;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span> <span id="themeText">Light Mode</span>
+                </button>
+
+                <div style="display: flex; gap: 15px; align-items: center; background: rgba(255,255,255,0.01); padding: 6px 14px; border: 1px solid rgba(255,255,255,0.03); border-radius: 6px;">
+                    <span style="font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 0.5px; text-transform: uppercase;">Compliance:</span>
+                    <span style="font-size: 11px; font-weight: bold; color: inherit; font-family: sans-serif;" title="Nigerian Data Protection Regulation Compliance Layer">NDPR</span>
+                    <span style="color: #1e293b; font-size: 10px;">|</span>
+                    <span style="font-size: 11px; font-weight: bold; color: inherit; font-family: sans-serif;" title="NITDA System Interoperability Standard">NITDA Approved</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const liveSections = document.querySelectorAll('.live-section');
+        liveSections.forEach(section => {
+            section.addEventListener('mouseenter', () => {
+                section.classList.add('live-active');
+            });
+            section.addEventListener('mouseleave', () => {
+                section.classList.remove('live-active');
+            });
+        });
+
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const bodyElement = document.body;
+        const SUN_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        const MOON_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+        const currentTheme = localStorage.getItem('lesson_notify_theme');
+        if (currentTheme === 'light') {
+            bodyElement.classList.add('light-theme');
+            themeIcon.innerHTML = MOON_ICON;
+            themeText.textContent = 'Dark Mode';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            bodyElement.classList.toggle('light-theme');
+            if (bodyElement.classList.contains('light-theme')) {
+                localStorage.setItem('lesson_notify_theme', 'light');
+                themeIcon.innerHTML = MOON_ICON;
+                themeText.textContent = 'Dark Mode';
+            } else {
+                localStorage.setItem('lesson_notify_theme', 'dark');
+                themeIcon.innerHTML = SUN_ICON;
+                themeText.textContent = 'Light Mode';
+            }
+        });
+
+        // --- MODAL TRIGGER LOGIC ---
+        const modalOverlay = document.getElementById('roleModalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const roleButtons = document.querySelectorAll('.role-btn');
+        
+        // Grab the Get Started and Faculty Log In buttons
+        const triggerBtns = document.querySelectorAll('.btn-primary, .btn-secondary');
+
+        let currentAuthMode = '';
+
+        // Intercept clicks on the main hero buttons
+        triggerBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault(); // Stop the default anchor link navigation
+                
+                // Determine if they clicked Log In or Get Started based on the class
+                const isLogin = btn.classList.contains('btn-secondary');
+                currentAuthMode = isLogin ? "?mode=signin" : "";
+                
+                // Update the modal title to reflect their action
+                modalTitle.textContent = isLogin ? "Select Role to Secure Sign In" : "Select Role to Register Workspace";
+                
+                // Activate the modal container
+                modalOverlay.classList.add('active');
+            });
+        });
+
+        // Handle the role selection
+        roleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const selectedRole = btn.getAttribute('data-role');
+                
+                // --- FIX: Route Admin Registration properly ---
+                // If the user selected admin AND they are registering (currentAuthMode is empty)
+                if (selectedRole === 'admin' && currentAuthMode === "") {
+                    window.location.href = 'admin_register.html';
+                    return; // Stop the rest of the function from running
+                }
+
+                const connector = currentAuthMode ? '&' : '?';
+                
+                // Redirect to auth.html passing both mode and role in the URL
+                window.location.href = `auth.html${currentAuthMode}${connector}role=${selectedRole}`;
+            });
+        });
+        // Close the modal via the "X" button
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        // Close the modal if they click outside the container box
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        let heroDeferredPrompt = null;
+        const heroInstallBtn = document.getElementById('pwa-hero-install-btn');
+
+        if (heroInstallBtn) {
+            heroInstallBtn.addEventListener('click', async () => {
+                if (heroDeferredPrompt) {
+                    heroDeferredPrompt.prompt();
+                    const choiceResult = await heroDeferredPrompt.userChoice;
+                    if (choiceResult.outcome === 'accepted') {
+                        heroInstallBtn.style.display = 'none';
+                    }
+                    heroDeferredPrompt = null;
+                } else {
+                    alert('💡 To Install Lesson Notify App:\n\n' +
+                          'Look up at the top-right corner of your browser window address bar and click the [ 🖥️ Open in App ] button next to the star bookmark icon!');
+                }
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            heroDeferredPrompt = e;
+            if (heroInstallBtn) {
+                heroInstallBtn.style.color = '#3b82f6';
+                heroInstallBtn.style.borderColor = '#3b82f6';
+            }
+        });
+
+        // --- 3D LIVE BACKGROUND: perspective particle network + depth grid ---
+        (function () {
+            const canvas = document.getElementById('techCanvas');
+            const ctx = canvas.getContext('2d');
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let W, H, dpr, pts = [], mx = 0, my = 0, tmx = 0, tmy = 0, scrollY = 0, t = 0;
+            const DEPTH = 900;
+
+            function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                W = canvas.width = innerWidth * dpr; H = canvas.height = innerHeight * dpr;
+                const n = Math.min(110, Math.floor(innerWidth * innerHeight / 14000));
+                pts = Array.from({ length: n }, () => ({
+                    x: (Math.random() - 0.5) * 2200, y: (Math.random() - 0.5) * 1600,
+                    z: Math.random() * DEPTH, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+                    hue: Math.random() < 0.6 ? 'g' : (Math.random() < 0.5 ? 'b' : 'v')
+                }));
+            }
+            addEventListener('resize', resize); resize();
+            addEventListener('mousemove', e => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; });
+            addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+            const cols = { g: '16,185,129', b: '59,130,246', v: '139,92,246' };
+            function project(p, camZ) {
+                let z = ((p.z - camZ) % DEPTH + DEPTH) % DEPTH;
+                const f = 500 / (500 + z);
+                return { x: W / 2 + (p.x + mx * -160) * f * dpr, y: H / 2 + (p.y + my * -120) * f * dpr, f, z };
+            }
+
+            function frame() {
+                const light = document.body.classList.contains('light-theme');
+                t += 1; mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
+                ctx.clearRect(0, 0, W, H);
+                const camZ = reduce ? 0 : (t * 0.6 + scrollY * 0.1);
+
+                // receding floor grid (horizon lines flow toward the viewer)
+                ctx.lineWidth = dpr; const hy = H * (0.62 + my * 0.06);
+                for (let i = 0; i < 14; i++) {
+                    const k = (((i + (camZ * 0.02)) % 14) / 14), y = hy + Math.pow(k, 2.2) * (H - hy);
+                    ctx.strokeStyle = `rgba(${light ? '37,99,235' : '16,185,129'},${0.03 + k * 0.14})`;
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+                for (let i = -12; i <= 12; i++) {
+                    ctx.strokeStyle = `rgba(${light ? '37,99,235' : '59,130,246'},0.10)`;
+                    ctx.beginPath(); ctx.moveTo(W / 2 + i * 26 * dpr + mx * 60 * dpr, hy); ctx.lineTo(W / 2 + i * 220 * dpr, H); ctx.stroke();
+                }
+
+                // particles + links
+                const proj = pts.map(p => {
+                    if (!reduce) { p.x += p.vx; p.y += p.vy; if (Math.abs(p.x) > 1100) p.vx *= -1; if (Math.abs(p.y) > 800) p.vy *= -1; }
+                    return { p, q: project(p, camZ) };
+                });
+                for (let i = 0; i < proj.length; i++) {
+                    const a = proj[i].q;
+                    for (let j = i + 1; j < proj.length; j++) {
+                        const b = proj[j].q, dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), max = 150 * dpr;
+                        if (d < max) {
+                            ctx.strokeStyle = `rgba(${cols[proj[i].p.hue]},${(1 - d / max) * 0.35 * Math.min(a.f, b.f) * 1.6})`;
+                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                        }
+                    }
+                }
+                proj.forEach(({ p, q }) => {
+                    const r = Math.max(0.6, 3.2 * q.f) * dpr, al = Math.min(1, q.f * 1.5);
+                    ctx.fillStyle = `rgba(${cols[p.hue]},${al})`;
+                    ctx.shadowColor = `rgba(${cols[p.hue]},0.9)`; ctx.shadowBlur = 10 * q.f * dpr;
+                    ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 6.283); ctx.fill();
+                });
+                ctx.shadowBlur = 0;
+                requestAnimationFrame(frame);
+            }
+            frame();
+        })();
+
+        // --- 3D SCROLL ANIMATION: sections tilt/fly in along Z as they cross the viewport ---
+        (function () {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const items = document.querySelectorAll('.live-section, .footer-3d');
+            const bar = document.getElementById('scrollProgress');
+            const heroText = document.querySelector('.hero-text-side');
+            const logo = document.querySelector('.gateway-4d-logo');
+            const wrapper = document.querySelector('.preview-wrapper');
+            let ticking = false;
+            const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+            function update() {
+                ticking = false;
+                const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+                bar.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+                if (reduce) return;
+                items.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    const c = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2); // -1 (above) .. 0 (centred) .. 1 (below)
+                    const d = clamp(c, -1, 1), ad = Math.abs(d);
+                    el.style.setProperty('--rx', (d * -5) + 'deg');
+                    el.style.setProperty('--tz', (-ad * 30) + 'px');
+                    el.style.setProperty('--op', String(clamp(1 - Math.max(0, ad - 0.7) * 0.9, 0.6, 1)));
+                });
+                const y = scrollY;
+                if (heroText) heroText.style.setProperty('--heroY', (y * 0.03) + 'px');
+                if (logo) logo.style.setProperty('--logoY', (y * 0.06) + 'px');
+            }
+            addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+            addEventListener('resize', update);
+            update();
+
+            // hero logo card follows the cursor in 3D
+            if (wrapper && !reduce) {
+                addEventListener('mousemove', e => {
+                    wrapper.style.setProperty('--prx', ((e.clientX / innerWidth - 0.5) * 14) + 'deg');
+                    wrapper.style.setProperty('--pry', ((e.clientY / innerHeight - 0.5) * -14) + 'deg');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
